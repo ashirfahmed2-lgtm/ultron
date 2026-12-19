@@ -3432,7 +3432,9 @@ async function streamGemini(handlers, cont){
     }
   }
   if(buf.trim()){ handleEvent(buf); handlers.onText(text); }
-  return {text:text, sources:sources, supports:supports, blocked:blocked, finish:finish, maxTokens:4096, reasoning:0};
+  const gDone = /^STOP$/i.test(String(finish || '').trim());
+  return {text:text, sources:sources, supports:supports, blocked:blocked, finish:finish, maxTokens:4096, reasoning:0,
+          incomplete: !!String(text).trim() && !gDone};
 }
 
 /* ---------------- المحرك الاحتياطي: Groq (OpenAI-compatible) ---------------- */
@@ -3611,9 +3613,11 @@ async function groqReadStream(resp, handlers, signal){
                 gotText: !!text, partial: text, finish: finish};
     throw ne;
   }
-  return {text:text, finish:finish, reasoning:reasoning, usage:usage, sawDone:sawDone,
-          /* خلص الاتصال من غير finish_reason ومن غير [DONE] ومعاه نص = اتقطع */
-          incomplete: !finish && !sawDone && !!String(text).trim()};
+  /* الرد كامل بس لو المزود قال finish_reason = stop. أي حاجة تانية معاها نص
+     (سقف الطول، فلتر محتوى، مفيش finish خالص، أو [DONE] لوحدها) = الرد ناقص. */
+  const done = /^(stop|eos|end_turn)$/i.test(String(finish || '').trim());
+  return {text:text, finish:finish, reasoning:reasoning, usage:usage, sawDone:sawDone, done:done,
+          incomplete: !!String(text).trim() && !done};
 }
 
 async function streamGroq(handlers, cont){
@@ -3650,7 +3654,13 @@ async function streamGroq(handlers, cont){
                     model:model, sources: [], supports: [], droppedImages: built.dropped,
                     maxTokens: budget, reasoning: 0};
           }
-          if(e && e.gotText){                     /* نص ظهر خلاص، منقدرش نبدل الموديل */
+          if(e && e.gotText){                     /* نص ظهر خلاص: منقدرش نبدل الموديل، فبنكمّل من اللي وصل */
+            const part = String(e.partial || '');
+            if(part.trim()){
+              notes.push(model + ': الاتصال اتقطع بعد ' + part.length + ' حرف — هكمّل من نفس المكان.');
+              return {text: part, finish:'CUT', engine:'groq', model: model, sources: [], supports: [],
+                      droppedImages: built.dropped, maxTokens: budget, reasoning: 0, incomplete: true};
+            }
             e.tech = techBlock('engine: Groq', log.concat([groqRow(model, {status:200, raw:'stream interrupted', model:model})]), notes);
             throw e;
           }
@@ -3905,7 +3915,14 @@ async function oaiComplete(cfg, handlers){
             return {text:String(e.partial || ''), model:model, log:log, finish:'RATE', rateLimited:true,
                     maxTokens:budget, reasoning:0};
           }
-          if(e && e.gotText) throw e;
+          if(e && e.gotText){
+            const part = String(e.partial || '');
+            if(part.trim()){
+              log.push(cfg.label + ' / ' + model + ': الاتصال اتقطع بعد ' + part.length + ' حرف');
+              return {text: part, model: model, log: log, finish:'CUT', incomplete: true,
+                      maxTokens: budget, reasoning: 0};
+            }
+          }
           lastErr = {status:0, raw:String((e && e.raw) || (e && e.ar) || 'stream'), model:model};
           log.push(cfg.label + ' / ' + model + ': ' + lastErr.raw);
           break;
@@ -4157,12 +4174,34 @@ function contPrompt(){
   return 'الرد اللي فات اتقطع في نصه قبل ما يخلص. كمّل من آخر كلمة وقفت عندها بالظبط: ' +
          'متعيدش أي حاجة اتكتبت، ومتبدأش من الأول، ومتعتذرش، وكمّل نفس الإجابة لنهايتها.';
 }
-function cutInfo(out){
+/* الرد وقف في نص الجملة من غير ما المزود يعترف؟ آخر حرف بيقول كده:
+   نقطتين أو فاصلة أو شرطة أو قوس/قوسين مفتوحين، أو سطر فيه رقم قائمة بس،
+   أو بلوك كود ماركداون مفتوح. دي الحالة اللي الموديل بيقف فيها لوحده
+   وبيرجع finish_reason = stop، فالرد بيبان خلص وهو ناقص. */
+function danglingText(t){
+  const s = String(t || '').replace(/[\s\u200e\u200f]+$/, '');
+  if(!s) return false;
+  const last = s.slice(-1);
+  const lastLine = s.split('\n').pop().trim();
+  /* فاصلة/فاصلة منقوطة/شرطة/زائد في الآخر: الكلام لسه مكمل */
+  if(/[,\u060C;\u061B\-\u2013\u2014+*=]$/.test(last)) return true;
+  /* نقطتين أو قوس مفتوح في الآخر: غالبًا عنوان أو جملة لسه مكملة —
+     لو سطر طويل قوي بنعتبره خلص عشان ما نزعجش رد كامل */
+  if(/[:(\uFF1A(\uFF08\[{\u00AB"\/\\]$/.test(last)) return lastLine.length <= 90;
+  /* سطر فيه رقم قائمة من غير أي كلام بعده */
+  if(/(^|\n)[ \t]*([0-9\u0660-\u0669]+[.)]|[-*\u2022])[ \t]*$/.test(s)) return true;
+  /* بلوك كود ماركداون مفتوح */
+  if((s.match(/```/g) || []).length % 2 === 1) return true;
+  return false;
+}
+function cutInfo(out, text){
   if(!out) return null;
   const f = String(out.finish || '').toUpperCase();
   if(f === 'LENGTH' || f === 'MAX_TOKENS') return {reason:'length'};
   if(f === 'RATE' || out.rateLimited) return {reason:'rate'};
   if(out.incomplete) return {reason:'stream'};
+  const t = (text === undefined || text === null) ? out.text : text;
+  if(danglingText(t)) return {reason:'dangling'};
   return null;
 }
 /* لزق الباقي من غير تكرار: لو الموديل أعاد آخر جزء، منشيلوش */
@@ -4181,6 +4220,7 @@ function mergeCont(a, b){
 function cutLineText(m){
   const why = m.cutReason === 'rate' ? 'حد الرموز في الدقيقة'
             : m.cutReason === 'length' ? 'حد طول الرد'
+            : m.cutReason === 'dangling' ? 'الرد وقف في نص الجملة'
             : m.cutReason === 'aborted' ? 'الرد اتوقف'
             : 'الاتصال قطع الرد';
   return '⏸ الرد وقف في نصه (' + why + ') — الباقي لسه ماوصلش. دوس «كمّل» وأنا أكمل من نفس المكان.';
@@ -4192,7 +4232,7 @@ async function continueCut(o){
   let round = 0, reason = '';
   const diag = [];
   while(round < CONT_MAX_ROUNDS){
-    const c = cutInfo(out);
+    const c = cutInfo(out, text);
     if(!c) break;
     reason = c.reason;
     round++;
@@ -4214,6 +4254,7 @@ async function continueCut(o){
       } else {
         o.status(c.reason === 'length' ? 'الرد طويل — بكمّل من حيث وقف…'
                : c.reason === 'rate' ? 'حد الرموز في الدقيقة — بحاول أكمل…'
+               : c.reason === 'dangling' ? 'الرد وقف في نصه — بكمّل من نفس المكان…'
                : 'الاتصال اتقطع — بكمّل من نفس المكان…');
         await sleep(waitMs);
       }
@@ -4234,11 +4275,13 @@ async function continueCut(o){
     }
     const add = String((more && more.text) || '');
     if(!add.trim()) break;
-    text = mergeCont(base, add);
+    const merged = mergeCont(base, add);
+    if(merged === base) break;          /* مفيش جديد فعلاً: مش هنعيد نفس الطلب ٤ مرات */
+    text = merged;
     out = more;
     if(o.paint) o.paint(text);
   }
-  return {text: text, out: out, cut: !!cutInfo(out), reason: reason, diag: diag};
+  return {text: text, out: out, cut: !!cutInfo(out, text), reason: reason, diag: diag};
 }
 
 function setMsgText(id, t){
