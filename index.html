@@ -834,19 +834,26 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 #chatView.push-out{animation:cvOut .26s cubic-bezier(.4,0,.72,.22) both}
 @keyframes cvOut{from{transform:none;opacity:1}to{transform:translate3d(0,10px,0) scale(.992);opacity:0}}
 
-.home{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;background:var(--chatbg)}
+.home{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;background:#070a0e}
+/* v25: خلفية شاشة المحادثات ثابتة على طول — ليلة شتا ومطر، ومش بتتغير مع خلفيات الشات */
 .home-bg{
-  position:absolute;inset:-7%;z-index:0;background-color:var(--chatbg);background-image:var(--chatbgimg);
-  background-size:cover;background-position:center;background-repeat:no-repeat;
-  filter:blur(1.1px) saturate(112%);transform:scale(1.02);
-}
-.home-veil{
-  position:absolute;inset:0;z-index:1;pointer-events:none;
+  position:absolute;inset:-7%;z-index:0;
   background:
-    radial-gradient(115% 62% at 50% -12%,rgba(255,138,61,.18),rgba(226,69,47,.05) 45%,transparent 68%),
-    linear-gradient(180deg,rgba(4,6,9,.88) 0%,rgba(4,6,9,.76) 36%,rgba(4,6,9,.46) 68%,rgba(4,6,9,.66) 100%);
+    radial-gradient(125% 78% at 50% -20%,rgba(122,160,200,.34),rgba(46,72,102,.12) 46%,transparent 70%),
+    radial-gradient(95% 62% at 16% 8%,rgba(255,138,61,.10),transparent 72%),
+    radial-gradient(85% 60% at 88% 26%,rgba(96,138,182,.16),transparent 74%),
+    linear-gradient(180deg,#080d14 0%,#0b141d 40%,#090f16 74%,#070b11 100%);
+  filter:blur(.5px) saturate(108%);transform:scale(1.02);
 }
-.home-in{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;min-height:0;
+.home-rain{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:1;pointer-events:none;opacity:.92}
+.home-veil{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:
+    radial-gradient(115% 62% at 50% -12%,rgba(255,138,61,.11),rgba(90,130,170,.07) 46%,transparent 70%),
+    linear-gradient(180deg,rgba(4,6,9,.86) 0%,rgba(4,6,9,.72) 36%,rgba(4,6,9,.44) 68%,rgba(4,6,9,.68) 100%),
+    linear-gradient(0deg,rgba(150,182,214,.10),transparent 26%);
+}
+.home-in{position:relative;z-index:3;display:flex;flex-direction:column;height:100%;min-height:0;
   padding:calc(env(safe-area-inset-top) + 12px) 15px calc(env(safe-area-inset-bottom) + 10px)}
 .home.in{animation:homeIn .36s cubic-bezier(.22,.9,.24,1) both}
 @keyframes homeIn{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
@@ -1134,6 +1141,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 
   <div id="home" class="home hidden" role="region" aria-label="المحادثات">
     <div class="home-bg" aria-hidden="true"></div>
+    <canvas id="homeRain" class="home-rain" aria-hidden="true"></canvas>
     <div class="home-veil" aria-hidden="true"></div>
     <div class="home-in">
       <div class="home-head">
@@ -7643,18 +7651,22 @@ function isHomeShown(){
 function showHome(anim){
   const h = $('#home');
   if(!h) return;
+  clearTimeout(homeTimer);          /* لو كان في إخفاء لسه في الطريق، نلغيه */
   closeSheets();
   closeSettings();
   renderHome();
   h.classList.remove('hidden', 'in', 'back', 'out');
+  try{ RainFX.start(); }catch(e){}
   void h.offsetWidth;
   h.classList.add(anim === 'back' ? 'back' : 'in');
   const cv = $('#chatView');
   if(cv){ cv.classList.remove('push-in'); cv.classList.add('push-out'); }
+  dropChatEntry();          /* شاشة المحادثات مفتوحة: مفيش داعي نسيب مدخل في الهيستوري */
 }
 function hideHome(){
   const h = $('#home');
   if(!h || h.classList.contains('hidden')) return;
+  try{ RainFX.stop(); }catch(e){}
   h.classList.remove('in', 'back', 'out');
   void h.offsetWidth;
   h.classList.add('out');
@@ -7708,7 +7720,7 @@ function wireHome(){
   const hSet = $('#homeSettings');
   if(hSet) hSet.addEventListener('click', function(){ requestSettings(); });
   const bHome = $('#btnHome');
-  if(bHome) bHome.addEventListener('click', function(){ showHome('back'); dropChatEntry(); });
+  if(bHome) bHome.addEventListener('click', function(){ showHome('back'); });
   const bTitle = $('#btnConvoTitle');
   if(bTitle) bTitle.addEventListener('click', function(){ openRename(state.activeId); });
   const list = $('#homeList');
@@ -7756,13 +7768,109 @@ function dropChatEntry(){
   try{ history.back(); }catch(e){}
 }
 window.addEventListener('popstate', function(){
-  if(backEntry){                       /* الرجوع ده كان بيتاعنا: نقفل المحادثة بس */
+  if(backEntry){                       /* الرجوع ده كان بيتاعنا: نرجع للمحادثات بس */
     backEntry = false;
-    if(!isHomeShown()) showHome('back');
+    showHome('back');
     return;
   }
-  if(!isHomeShown()) showHome('back');
+  showHome('back');
 });
+
+/* ---------------- v25: مطر الشتا على شاشة المحادثات ----------------
+   كانفس خفيف: طبقتين مطر (قريب/بعيد)، بيقف خالص أول ما الشاشة تختفي أو
+   البرنامج يبقى في الخلفية، وبيرسم ~٣٠ فريم في الثانية بس عشان البطارية.
+   لو الجهاز بيحترم prefers-reduced-motion، بنرسم لقطة ساكنة بدون حركة. */
+const RainFX = (function(){
+  let cv = null, cx = null, raf = 0, running = false, drops = [], W = 0, H = 0, dpr = 1, last = 0;
+  function reduceMotion(){
+    try{ return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }catch(e){ return false; }
+  }
+  function size(){
+    if(!cv) return false;
+    const r = cv.getBoundingClientRect();
+    const w = Math.round(r.width), h = Math.round(r.height);
+    if(w < 2 || h < 2) return false;
+    W = w; H = h;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    cv.width = Math.round(W * dpr);
+    cv.height = Math.round(H * dpr);
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return true;
+  }
+  function spawn(anywhere){
+    const near = Math.random() < .34;
+    return {
+      x: Math.random() * (W + 140) - 70,
+      y: anywhere ? Math.random() * H : -Math.random() * 120 - 20,
+      l: near ? 30 + Math.random() * 38 : 12 + Math.random() * 22,
+      v: near ? 620 + Math.random() * 380 : 320 + Math.random() * 230,
+      w: near ? 1.3 : .85,
+      a: near ? .30 + Math.random() * .22 : .12 + Math.random() * .13,
+      s: .16 + Math.random() * .07
+    };
+  }
+  function build(){
+    const n = Math.max(52, Math.min(140, Math.round(W / 2.9)));
+    drops = [];
+    for(let i = 0; i < n; i++) drops.push(spawn(true));
+  }
+  function paint(dt){
+    cx.clearRect(0, 0, W, H);
+    cx.lineCap = 'round';
+    for(let i = 0; i < drops.length; i++){
+      const d = drops[i];
+      d.y += d.v * dt;
+      d.x += d.v * dt * d.s;
+      if(d.y - d.l > H || d.x > W + 80 || d.x < -100){
+        drops[i] = spawn(false);
+        continue;
+      }
+      cx.strokeStyle = 'rgba(190,216,240,' + d.a.toFixed(3) + ')';
+      cx.lineWidth = d.w;
+      cx.beginPath();
+      cx.moveTo(d.x, d.y);
+      cx.lineTo(d.x - d.l * d.s * 3.1, d.y - d.l);
+      cx.stroke();
+    }
+  }
+  function step(ts){
+    raf = 0;
+    if(!running) return;
+    if(!last){ last = ts; raf = requestAnimationFrame(step); return; }
+    const dt = Math.min(.08, (ts - last) / 1000);
+    if(dt < .028){ raf = requestAnimationFrame(step); return; }   /* ~٣٠ فريم/ثانية كفاية للمطر */
+    last = ts;
+    paint(dt);
+    raf = requestAnimationFrame(step);
+  }
+  function start(){
+    if(!cv){
+      cv = document.getElementById('homeRain');
+      if(!cv || !cv.getContext) return;
+      cx = cv.getContext('2d');
+      if(!cx) return;
+    }
+    if(!size()) return;
+    if(!drops.length) build();
+    if(reduceMotion()){ paint(0); return; }      /* احترام تقليل الحركة: لقطة ساكنة */
+    if(running) return;
+    running = true;
+    last = 0;
+    raf = requestAnimationFrame(step);
+  }
+  function stop(){
+    running = false;
+    if(raf){ try{ cancelAnimationFrame(raf); }catch(e){} raf = 0; }
+  }
+  function resize(){
+    if(!cv) return;
+    if(!size()) return;
+    build();
+    if(!running) paint(0);
+  }
+  return {start: start, stop: stop, resize: resize, isRunning: function(){ return running; },
+          tick: function(dt){ if(cx) paint(dt || .016); }};
+})();
 
 /* ---------------- تشغيل ---------------- */
 async function init(){
@@ -7800,6 +7908,10 @@ async function init(){
   setTimeout(fitHostBanner, 700);
   setTimeout(fitHostBanner, 2000);
   window.addEventListener('resize', fitHostBanner);
+  window.addEventListener('resize', function(){ try{ RainFX.resize(); }catch(e){} });
+  document.addEventListener('visibilitychange', function(){
+    try{ if(document.hidden) RainFX.stop(); else if(isHomeShown()) RainFX.start(); }catch(e){}
+  });
   window.addEventListener('orientationchange', function(){ setTimeout(fitHostBanner, 250); });
   if(setupNeeded()){
     setTimeout(function(){ openSetup(); }, 40);
@@ -7856,7 +7968,7 @@ window.Ultron = {
   applyReaction: applyReaction, clearReaction: clearReaction, openRxBar: openRxBar, closeRxBar: closeRxBar,
   openEmojiSheet: openEmojiSheet, parseReactReply: parseReactReply, decideAppReaction: decideAppReaction,
   pickAppReaction: pickAppReaction, rxSad: rxSad, rxLastApp: rxLastApp, rxChipsHTML: rxChipsHTML,
-  reactNote: reactNote, reactNoteCompact: reactNoteCompact, rxEmojiFromInput: rxEmojiFromInput,
+  reactNote: reactNote, reactNoteCompact: reactNoteCompact, rxEmojiFromInput: rxEmojiFromInput, RainFX: RainFX,
   ticksHTML: ticksHTML, replyCame: replyCame, markReplyLanded: markReplyLanded, pushChatEntry: pushChatEntry, dropChatEntry: dropChatEntry,
   setPending: setPending, emojiOnly: emojiOnly, emoWrapHTML: emoWrapHTML, sendImageFile2: sendImageFile
 };
