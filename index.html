@@ -7472,7 +7472,7 @@ async function mergeOldHistory(){
     return s && Array.isArray(s.messages) && s.messages.length;
   });
   if(!live.length){ lsSet(MIG24, true); return; }
-  let primary = live[0], wrote = true;
+  let primary = live[0], wrote = true, others = [];
   if(live.length === 1){
     primary = live[0];
   } else {
@@ -7495,14 +7495,18 @@ async function mergeOldHistory(){
     primary.updated = Math.max.apply(null, live.map(function(s){ return s.updated || 0; })) || Date.now();
     primary.summary = '';          /* الملخص كان لمحادثة واحدة؛ الرسائل كلها موجودة، فالملخص يتعمل تاني */
     primary.summaryCovered = 0;
-    for(const s of live){
-      if(s.id === primary.id) continue;
-      try{ await Store.delSession(s.id); }catch(e){ wrote = false; }
-    }
+    others = live.filter(function(s){ return s.id !== primary.id; });
   }
   primary.title = BASE_TITLE;
   primary.titleLocked = true;
+  /* الترتيب مهم: بنحفظ المحادثة المدموجة الأول. لو الحفظ فشل، مفيش محادثة قديمة
+     بتتمسح خالص — والمحاولة تتعاد تاني في الفتحة الجاية من غير أي خسارة. */
   try{ await Store.putSession(snapshot(primary)); }catch(e){ wrote = false; }
+  if(wrote){
+    for(const s of others){
+      try{ await Store.delSession(s.id); }catch(e){ wrote = false; }
+    }
+  }
   state.sessions = [primary];
   state.activeId = primary.id;
   state.messages = primary.messages;
