@@ -1487,6 +1487,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    v23: شخصية صاحب — برومبت جديد للصوت (Gemini + Groq) والاستمرار بنفس الصوت.
    v24: شاشة محادثات (كروت زجاجية + ورقة معلّقة)، كل محادثة لوحدها، والقديم كله في «الأساسية».
    v25: علامة ورقة تحت رسالة المستخدم بتتحول لشجرة برقوق مزهرة لما الرد يوصل، وفهم الأخطاء الإملائية واللهجة المكسرة، وزرار الرجوع بيرجع لشاشة المحادثات.
+   v26: الملفات (PDF/Word/Excel) بتطلع فيها محتواها بس — مفيش اسم محادثة ولا تاريخ ولا اسم التطبيق، لا جوه الملف ولا في اسمه.
    الملف مقسّم لموديولات واضحة: التخزين، المحادثات، العرض، المحركات، الملفات، الإعدادات.
    كل موديول بيتكلم مع التاني من خلال دوال محددة، عشان تعديل حاجة ميكسرش اللي جنبها.
    =========================================================
@@ -2847,7 +2848,7 @@ const SYSTEM_PROMPT = [
 'لو رسالة المستخدم جواها «محتوى اللينك» فإنت قريت الصفحة فعلًا: استخدم اللي فيها في الرد وقول إنك قريتها. لو المحتوى مقطوع قول إنك قريت جزء منها بس. لو مفيش محتوى لينك يبقى مش قادر تفتحه: قول كده بصراحة ومتخترعش اللي فيها.',
 'لو المستخدم طلب استخراج النص من صورة، رد بالنص بس منسق زي ما هو في الصورة، من غير مقدمة ولا تعليق. لو مفيش نص واضح قول «مفيش نص واضح في الصورة».',
 'لو المستخدم رفع ملف PDF، إنت شايف الملف نفسه (مش وصف): نفّذ اللي طلبه عليه — ملخص، أسئلة، استخراج بيانات، ترجمة — وابدأ بالنتيجة على طول. ممنوع تقول «مش قادر أفتح الملفات» أو «ارفع النص». لو الملف طويل، لخّص أهم اللي فيه واذكر إن فيه تفاصيل أكتر لو عايز.',
-'لو المستخدم طلب ملف PDF أو Excel (أو قال «نزّلي ملف»)، اكتب المحتوى كامل ومنسق: عنوان، نقاط، وجدول ماركداون لو فيه بيانات. التطبيق بيعمل الملف وينزّله لوحده من نص ردك، يعني ردك نفسه لازم يكون فيه المحتوى كامل — فمتقولش إنك مش بتعمل ملفات، ومتسألوش ينسخ الكلام. وممنوع ترد بجملة زي «جاهز للنسخ» أو «تمام» أو «الملف جاهز» من غير المحتوى نفسه.',
+'لو المستخدم طلب ملف PDF أو Excel (أو قال «نزّلي ملف»)، اكتب المحتوى كامل ومنسق: نقاط، وجدول ماركداون لو فيه بيانات، ومحتوى الملف بس. ممنوع تحط اسم المحادثة أو عنوانها أو تاريخها أو اسم التطبيق أو «ملف من محادثة» جوه المحتوى — الملف بيطلع فيه محتواه بس. التطبيق بيعمل الملف وينزّله لوحده من نص ردك، يعني ردك نفسه لازم يكون فيه المحتوى كامل — فمتقولش إنك مش بتعمل ملفات، ومتسألوش ينسخ الكلام. وممنوع ترد بجملة زي «جاهز للنسخ» أو «تمام» أو «الملف جاهز» من غير المحتوى نفسه.',
 'لو المستخدم صحّح كلمة في رسالة قديمة (زي «قصدي كذا» أو «الكلمة دي غلط»)، اعتبر التصحيح هو الصح من الأول، وكمّل الحوار من نفس النقطة — متعيدش من الأول ومتسألوش يوضح تاني.',
 'لو المستخدم سأل عن محادثة قديمة، قوله يفتحها من زرار المحادثات فوق.'
 ].join('\n');
@@ -5254,28 +5255,37 @@ const FILE_CSS = [
 '.ftr{margin-top:20px;font-size:8.5pt;color:#888;border-top:1px solid #ddd;padding-top:6px}'
 ].join('\n');
 
-/* اسم الملف: عنوان المحادثة + التاريخ */
-function fileBaseName(){
-  const s = activeSession();
-  let t = (s && s.title) ? String(s.title) : '';
-  if(!t) t = titleFor(state.messages) || 'محادثة';
-  t = t.replace(/[\\/:*?"<>|\n\r\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 40) || 'محادثة';
-  return t + '-' + stamp();
+/* v26: الملف بيتسمى وبيتعنون بمحتواه هو — مفيش اسم محادثة ولا تاريخ ولا اسم التطبيق */
+function fileClean(t){
+  return String(t == null ? '' : t)
+    .replace(/[\\/:*?"<>|\n\r\t]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
 }
-function fileTitle(){
-  return fileBaseName().replace(/-\d{4}-\d{2}-\d{2}$/, '') || 'محادثة';
-}
-/* عنوان الملف: أول عنوان حقيقي في الرد (مش «اعملها PDF»)، وإلا عنوان المحادثة */
-function docTitle(m){
+/* عنوان الملف: أول عنوان حقيقي في الرد (مش «اعملها PDF»). مفيش عنوان في المحتوى؟ يبقى مفيش عنوان. */
+function docTitleInfo(m){
   const lines = String((m && m.text) || '').split('\n');
   for(let i = 0; i < lines.length; i++){
     let t = String(lines[i]).replace(/^\s*#{1,6}\s*/, '').replace(/[*_`]/g, '').trim();
     if(!t || /^[-*•>|]/.test(t)) continue;
     if(/^(اعمل|اعملي|نزّل|نزلي|حول|حوّل|خليه|عايز|محتاج)/.test(t)) continue;
-    if(t.length >= 4 && t.length <= 90) return t;
+    if(/^(محادثة|ألترون|الترون|ultron)/i.test(t)) continue;
+    if(t.length >= 4 && t.length <= 90) return {title: t, idx: i};
   }
-  return fileTitle();
+  return {title: '', idx: -1};
 }
+function docTitle(m){ return docTitleInfo(m).title; }
+/* نص الملف من غير سطر العنوان نفسه — عشان العنوان ميتكتبش مرتين جوه الملف */
+function bodyText(m){
+  const info = docTitleInfo(m);
+  const raw = String((m && m.text) || '');
+  if(info.idx < 0) return raw;
+  const lines = raw.split('\n');
+  lines.splice(info.idx, 1);
+  return lines.join('\n');
+}
+function fileTitle(m){ return docTitle(m); }
+function fileBaseName(m){ return fileClean(docTitle(m)).slice(0, 60) || 'ملف'; }
 /* سطور الجدول الماركداون */
 function isTableLine(l){ return /^\s*\|.*\|\s*$/.test(String(l || '')); }
 function mdTableRows(lines){
@@ -5317,9 +5327,8 @@ function replyBodyHTML(m){
     return md(sg.lines.join('\n'));
   }).join('');
 }
-function fileMetaLine(m){
-  return esc(friendName()) + ' · ' + esc(stamp()) + (m && m.time ? (' · ' + esc(m.time)) : '');
-}
+/* v26: مفيش سطر ميتاداتا في الملف (اسم/تاريخ/وقت) */
+function fileMetaLine(){ return ''; }
 
 /* ---------- Word ---------- */
 function buildReplyDoc(m){
@@ -5329,14 +5338,13 @@ function buildReplyDoc(m){
     '<!--[if gte mso 9]><xml><w:WordDocument><w:View>Print</w:View><w:Zoom>100</w:Zoom>' +
     '<w:DoNotOptimizeForBrowser/></w:WordDocument></xml><![endif]-->' +
     '<style>' + FILE_CSS + '</style></head><body dir="rtl" lang="ar">' +
-    '<h1>' + esc(title) + '</h1>' +
-    '<div class="fmeta">' + fileMetaLine(m) + '</div>' +
-    replyBodyHTML(m) +
-    '<div class="ftr">ملف من محادثة ' + esc(friendName()) + '</div></body></html>';
+    (title ? '<h1>' + esc(title) + '</h1>' : '') +
+    replyBodyHTML({text: bodyText(m)}) +
+    '</body></html>';
 }
 function exportReplyDoc(m){
   const blob = new Blob(['\ufeff' + buildReplyDoc(m)], {type:'application/msword;charset=utf-8'});
-  download(blob, fileBaseName() + '.doc');
+  download(blob, fileBaseName(m) + '.doc');
   toast('ملف Word اتنزل');
 }
 
@@ -5426,10 +5434,9 @@ function wTableXML(rows){
 }
 function docxBodyXML(m){
   let x = '';
-  x += wParaXML([{t: fileTitle()}], {size: 36, bold: true, jc: 'right', space: {after: 60, line: 300}});
-  x += wParaXML([{t: friendName() + ' · ' + stamp() + (m && m.time ? (' · ' + m.time) : '')}],
-    {size: 18, color: '767676', jc: 'right', space: {after: 240, line: 240}});
-  replySegments(m && m.text).forEach(function(sg){
+  const ft = docTitle(m);
+  if(ft) x += wParaXML([{t: ft}], {size: 36, bold: true, jc: 'right', space: {after: 240, line: 300}});
+  replySegments(bodyText(m)).forEach(function(sg){
     if(sg.type === 'table'){
       x += wTableXML(sg.rows);
       x += wParaXML([], {size: 20, space: {after: 80, line: 240}});   /* وورد محتاج فقرة بعد الجدول */
@@ -5457,8 +5464,6 @@ function docxBodyXML(m){
       x += wParaXML(wRuns(line), {});
     });
   });
-  x += wParaXML([{t: 'ملف من محادثة ' + friendName()}],
-    {size: 17, color: '8A8A8A', jc: 'right', space: {before: 300, line: 240}});
   return x;
 }
 function docxDocumentXML(m){
@@ -5495,7 +5500,7 @@ function exportReplyDocx(m){
   try{
     const bytes = docxBytes(m);
     const blob = new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
-    download(blob, fileSafeName('docx'));
+    download(blob, fileSafeName(m, 'docx'));
     toast('ملف Word اتنزل (.docx)');
   }catch(e){
     exportReplyDoc(m);   /* لو الـ zip وقع لأي سبب، نرجع للطريقة القديمة */
@@ -5516,7 +5521,7 @@ function replyRows(m){
 }
 function buildReplyXls(m){
   const rows = replyRows(m);
-  const sheetName = (fileTitle() || 'الرد').replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 28) || 'الرد';
+  const sheetName = (docTitle(m) || 'Sheet1').replace(/[\[\]:*?\/\\]/g, ' ').slice(0, 28) || 'Sheet1';
   const cells = rows.map(function(r, i){
     const tag = (i === 0) ? 'th' : 'td';
     return '<tr>' + r.map(function(c){ return '<' + tag + '>' + esc(c) + '</' + tag + '>'; }).join('') + '</tr>';
@@ -5534,7 +5539,7 @@ function buildReplyXls(m){
 }
 function exportReplyXls(m){
   const blob = new Blob(['\ufeff' + buildReplyXls(m)], {type:'application/vnd.ms-excel;charset=utf-8'});
-  download(blob, fileBaseName() + '.xls');
+  download(blob, fileBaseName(m) + '.xls');
   toast('ملف Excel اتنزل');
 }
 
@@ -5543,10 +5548,9 @@ function buildReplyPrint(m){
   const title = docTitle(m);
   return '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
     '<style>' + FILE_CSS + ' body{padding:16px}</style></head><body dir="rtl">' +
-    '<h1>' + esc(title) + '</h1>' +
-    '<div class="fmeta">' + fileMetaLine(m) + '</div>' +
-    replyBodyHTML(m) +
-    '<div class="ftr">ملف من محادثة ' + esc(friendName()) + '</div></body></html>';
+    (title ? '<h1>' + esc(title) + '</h1>' : '') +
+    replyBodyHTML({text: bodyText(m)}) +
+    '</body></html>';
 }
 function printHTMLDoc(html){
   let f = document.getElementById('printFrame');
@@ -6600,7 +6604,7 @@ function xlsxBytes(rows, opts){
   const WORKBOOK = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" ' +
     'xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">' +
-    '<sheets><sheet name="' + xmlEsc((opts.sheet || 'المحادثة').slice(0, 31)) + '" sheetId="1" r:id="rId1"/></sheets></workbook>';
+    '<sheets><sheet name="' + xmlEsc((opts.sheet || 'Sheet1').slice(0, 31)) + '" sheetId="1" r:id="rId1"/></sheets></workbook>';
 
   const CT = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>' +
     '<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">' +
@@ -6758,7 +6762,6 @@ function replyPdfBlocks(m){
 /* ---------- رسم الرد على صفحات A4 ---------- */
 function buildReplyPdfBytes(m){
   const TITLE = docTitle(m);
-  const META = friendName() + ' · ' + stamp() + (m && m.time ? (' · ' + m.time) : '');
   const W = 794, H = 1123, PAD = 56, TOP = 66, BOT = 78;
   const SCALE = 2;
   const maxW = W - PAD * 2;
@@ -6846,16 +6849,17 @@ function buildReplyPdfBytes(m){
     y += 8;
   }
 
-  /* العنوان */
-  drawWrapped(TITLE, {font: '700 25px ' + FONT, lh: 33, color: '#12141a'});
-  cx.fillStyle = '#e2452f';
-  cx.fillRect(rightX - 150, y + 8, 150, 3);
-  y += 18;
-  drawWrapped(META, {font: '400 11.5px ' + FONT, lh: 20, color: SOFT});
+  /* العنوان من محتوى الرد نفسه بس — مفيش أي بيانات محادثة */
+  if(TITLE){
+    drawWrapped(TITLE, {font: '700 25px ' + FONT, lh: 33, color: '#12141a'});
+    cx.fillStyle = '#e2452f';
+    cx.fillRect(rightX - 150, y + 8, 150, 3);
+    y += 18;
+  }
   y += 14;
 
   /* المحتوى */
-  replyPdfBlocks(m).forEach(function(b){
+  replyPdfBlocks({text: bodyText(m)}).forEach(function(b){
     if(b.type === 'table'){ drawTable(b.rows); return; }
     if(b.type === 'h'){
       const size = b.level === 1 ? 20 : (b.level === 2 ? 17 : 15.5);
@@ -6898,8 +6902,6 @@ function buildReplyPdfBytes(m){
     g.fillStyle = '#8b857b';
     g.textAlign = 'center';
     g.fillText('صفحة ' + (i + 1) + ' من ' + total, W / 2, H - 34);
-    g.textAlign = 'right';
-    g.fillText(friendName(), rightX, H - 34);
     g.strokeStyle = '#e8e2d8';
     g.lineWidth = 1;
     g.beginPath();
@@ -6918,15 +6920,14 @@ function buildReplyPdfBytes(m){
   return buildPdfBytes(out);
 }
 
-function fileSafeName(ext){
-  const d = new Date();
-  const p2 = function(n){ return ('0' + n).slice(-2); };
-  return 'ultron-' + stamp() + '-' + p2(d.getHours()) + p2(d.getMinutes()) + '.' + ext;
+/* v26: اسم الملف من محتواه بس — مفيش اسم التطبيق ولا التاريخ */
+function fileSafeName(m, ext){
+  return (fileClean(docTitle(m)).slice(0, 60) || 'ملف') + '.' + ext;
 }
 function exportReplyPdf(m){
   try{
     const bytes = buildReplyPdfBytes(m);
-    download(new Blob([bytes], {type: 'application/pdf'}), fileSafeName('pdf'));
+    download(new Blob([bytes], {type: 'application/pdf'}), fileSafeName(m, 'pdf'));
     toast('ملف PDF اتنزل');
     return true;
   }catch(e){
@@ -6947,13 +6948,13 @@ function replyXlsxWidths(rows){
 }
 function buildReplyXlsxBytes(m){
   const rows = replyRows(m);
-  const nm = (docTitle(m) || 'الرد').replace(/[\[\]:*?\/\\]/g, ' ').trim().slice(0, 28) || 'الرد';
+  const nm = (docTitle(m) || 'Sheet1').replace(/[\[\]:*?\/\\]/g, ' ').trim().slice(0, 28) || 'Sheet1';
   return xlsxBytes(rows, {sheet: nm, widths: replyXlsxWidths(rows)});
 }
 function exportReplyXlsx(m){
   try{
     const bytes = buildReplyXlsxBytes(m);
-    download(new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), fileSafeName('xlsx'));
+    download(new Blob([bytes], {type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}), fileSafeName(m, 'xlsx'));
     toast('ملف Excel اتنزل (.xlsx)');
     return true;
   }catch(e){
@@ -7030,8 +7031,8 @@ function replyTooThin(t){
 }
 async function fileBodyFor(kind){
   const ask = kind === 'xlsx'
-    ? 'اكتب دلوقتي جدول المحتوى كامل بصيغة ماركداون (صفوف وأعمدة) عشان يتحول لملف Excel. ابدأ بالجدول نفسه من غير أي مقدمة.'
-    : 'اكتب دلوقتي محتوى الملف كامل وجاهز للطباعة: عنوان، أقسام، نقاط، وجدول ماركداون لو فيه بيانات. ابدأ بالمحتوى نفسه فورًا، وممنوع ترد بجملة قصيرة زي «جاهز للنسخ» أو «تمام».';
+    ? 'اكتب دلوقتي جدول المحتوى كامل بصيغة ماركداون (صفوف وأعمدة) عشان يتحول لملف Excel. ابدأ بالجدول نفسه من غير أي مقدمة. ممنوع تكتب اسم المحادثة أو تاريخها أو اسم التطبيق أو «ملف من محادثة» — الجدول بس.'
+    : 'اكتب دلوقتي محتوى الملف كامل وجاهز للطباعة: أقسام، نقاط، وجدول ماركداون لو فيه بيانات. ابدأ بالمحتوى نفسه فورًا، وممنوع ترد بجملة قصيرة زي «جاهز للنسخ» أو «تمام». ممنوع تكتب اسم المحادثة أو تاريخها أو اسم التطبيق أو «ملف من محادثة» — محتوى الملف بس.';
   const tmp = {id:'draft-' + Date.now(), role:'user', text: ask, draftAsk:true};
   state.messages.push(tmp);
   const wasBusy = state.busy;
