@@ -813,6 +813,138 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .cutline{margin-top:8px;font-size:11.5px;line-height:1.7;color:#ffd9a0;background:rgba(255,170,60,.10);
   border:1px solid rgba(255,170,60,.28);border-radius:10px;padding:6px 9px}
 .cutline.cutwait{color:var(--dim);background:rgba(255,255,255,.04);border-color:rgba(255,255,255,.10)}
+
+/* =========================================================
+   v24 · شاشة المحادثات (الصفحة الأولى)
+   كروت زجاجية فوق خلفية الشجر + ورقة معلّقة لمحادثة جديدة.
+   ========================================================= */
+#app{overflow:hidden}
+#chatView{display:flex;flex-direction:column;height:100%;min-height:0;position:relative}
+#chatView.push-in{animation:cvIn .34s cubic-bezier(.22,.9,.24,1) both}
+@keyframes cvIn{from{transform:translate3d(0,16px,0) scale(.988);opacity:0}to{transform:none;opacity:1}}
+#chatView.push-out{animation:cvOut .26s cubic-bezier(.4,0,.72,.22) both}
+@keyframes cvOut{from{transform:none;opacity:1}to{transform:translate3d(0,10px,0) scale(.992);opacity:0}}
+
+.home{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;overflow:hidden;background:var(--chatbg)}
+.home-bg{
+  position:absolute;inset:-7%;z-index:0;background-color:var(--chatbg);background-image:var(--chatbgimg);
+  background-size:cover;background-position:center;background-repeat:no-repeat;
+  filter:blur(1.5px) saturate(108%);transform:scale(1.02);
+}
+.home-veil{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(115% 62% at 50% -12%,rgba(255,138,61,.18),rgba(226,69,47,.05) 45%,transparent 68%),
+    linear-gradient(180deg,rgba(6,8,11,.58) 0%,rgba(6,8,11,.84) 52%,rgba(6,8,11,.95) 100%);
+}
+.home-in{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;min-height:0;
+  padding:calc(env(safe-area-inset-top) + 12px) 15px calc(env(safe-area-inset-bottom) + 10px)}
+.home.in{animation:homeIn .36s cubic-bezier(.22,.9,.24,1) both}
+@keyframes homeIn{from{opacity:0;transform:translate3d(0,22px,0)}to{opacity:1;transform:none}}
+.home.back{animation:homeBack .44s cubic-bezier(.18,1.28,.4,1) both}
+@keyframes homeBack{
+  0%{opacity:0;transform:translate3d(0,-14px,0) scale(.972)}
+  62%{opacity:1;transform:translate3d(0,2px,0) scale(1.005)}
+  100%{opacity:1;transform:none}
+}
+.home.out{animation:homeOut .28s cubic-bezier(.4,0,.72,.22) both}
+@keyframes homeOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,14px,0) scale(.985)}}
+
+.home-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex:0 0 auto}
+.home-word{
+  display:flex;align-items:baseline;font-family:Georgia,"Times New Roman",serif;direction:ltr;unicode-bidi:isolate;
+  font-size:23px;font-weight:800;letter-spacing:.15em;line-height:1.1;text-transform:uppercase;
+  filter:drop-shadow(0 2px 14px rgba(255,138,61,.4));
+}
+.home-word .wm-a{background:linear-gradient(135deg,#ffe0a8,#ffb347 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.home-word .wm-b{background:linear-gradient(135deg,#ff8a3d,#e2452f 65%,#b8321f);-webkit-background-clip:text;background-clip:text;color:transparent;font-style:italic;letter-spacing:.19em}
+.home-sub{font-size:11.5px;color:rgba(234,231,226,.58);margin:5px 2px 0;letter-spacing:.01em}
+
+.newleaf{position:relative;flex:0 0 auto;width:100%;max-width:300px;margin:4px auto 8px;padding:0;
+  display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
+.newleaf:active .nl-leaf{transform:scale(.94)}
+.nl-sway{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:leafSway 6.6s ease-in-out infinite}
+.nl-cord{width:1.5px;height:24px;border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,214,170,.08),rgba(255,214,170,.62))}
+.nl-leaf{width:60px;height:60px;display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55));transition:transform .16s ease}
+.nl-leaf svg{width:100%;height:100%;display:block}
+.nl-txt{margin-top:7px;display:flex;flex-direction:column;align-items:center;gap:1px}
+.nl-txt b{font-size:13.5px;font-weight:700;color:#ffd9b0;letter-spacing:.01em}
+.nl-txt small{font-size:10.5px;color:rgba(234,231,226,.48)}
+
+.home-list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;display:flex;flex-direction:column;gap:9px;
+  padding:2px 2px 6px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.home-list::-webkit-scrollbar{display:none}
+.home-sec{display:flex;align-items:center;justify-content:space-between;font-size:11px;
+  color:rgba(234,231,226,.46);padding:4px 5px 2px;letter-spacing:.04em}
+.home-sec b{font-weight:700;color:rgba(255,190,130,.72);font-size:10.5px}
+
+.hcard{
+  position:relative;display:flex;align-items:center;gap:11px;width:100%;text-align:right;
+  padding:12px 12px;border-radius:20px;overflow:hidden;cursor:pointer;
+  background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.028) 58%,rgba(255,255,255,.055));
+  border:1px solid rgba(255,255,255,.115);
+  box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10);
+  -webkit-backdrop-filter:blur(16px) saturate(132%);backdrop-filter:blur(16px) saturate(132%);
+  transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
+  animation:cardIn .4s cubic-bezier(.22,.9,.24,1) both;
+}
+@keyframes cardIn{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+.hcard:active{transform:scale(.977);border-color:rgba(255,138,61,.45);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.hcard.now{border-color:rgba(255,138,61,.34)}
+.hc-gl{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 90% at 92% -25%,rgba(255,138,61,.16),transparent 58%)}
+.hc-leaf{position:relative;flex:0 0 34px;width:34px;height:34px;border-radius:12px;display:grid;place-items:center;
+  background:radial-gradient(circle at 34% 24%,rgba(255,179,71,.24),rgba(226,69,47,.06) 66%,transparent);
+  border:1px solid rgba(255,138,61,.26)}
+.hc-leaf svg{width:19px;height:19px}
+.hc-main{position:relative;flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:3px}
+.hc-top{display:flex;align-items:baseline;gap:8px;min-width:0}
+.hc-title{flex:1 1 auto;min-width:0;font-size:14px;font-weight:700;color:#f5f1eb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-time{flex:0 0 auto;font-size:10.5px;color:rgba(234,231,226,.44)}
+.hc-snip{font-size:12px;color:rgba(234,231,226,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hc-tools{position:relative;flex:0 0 auto;display:flex;gap:1px;opacity:.7}
+.hc-tools button{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;color:rgba(234,231,226,.55)}
+.hc-tools button svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.hc-tools button:active{background:rgba(255,255,255,.09);color:#fff}
+.home-empty{
+  margin:18px 4px;padding:22px 16px;border-radius:20px;text-align:center;
+  border:1px dashed rgba(255,255,255,.14);background:rgba(255,255,255,.025);
+  display:flex;flex-direction:column;gap:6px;
+}
+.home-empty b{font-size:14px;color:#efeae3}
+.home-empty span{font-size:12px;color:rgba(234,231,226,.5);line-height:1.8}
+
+/* شريط اسم المحادثة جوه الشات */
+.convobar{display:flex;align-items:center;gap:8px;padding:5px 10px;flex:0 0 auto;
+  background:linear-gradient(180deg,#0f1116,#0b0d11);border-bottom:1px solid rgba(255,255,255,.05)}
+.coback{display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:10px;font-size:11.5px;
+  color:rgba(234,231,226,.74);border:1px solid rgba(255,255,255,.09);background:rgba(255,255,255,.035);flex:0 0 auto}
+.coback svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.coback:active{background:rgba(255,255,255,.1);color:#fff}
+.cotitle{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:6px;padding:4px 2px;
+  font-size:12.5px;font-weight:700;color:#efeae3}
+.cotitle span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cotitle svg{width:13px;height:13px;flex:0 0 13px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.5}
+.cotitle:active svg{opacity:.9}
+
+/* نافذة اسم المحادثة */
+.renamebox{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:20px;
+  background:rgba(4,6,9,.74);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:fade .16s}
+.renamecard{width:100%;max-width:340px;border-radius:20px;padding:16px;
+  background:linear-gradient(160deg,#1b1e26,#111318);border:1px solid rgba(255,255,255,.12);
+  box-shadow:0 26px 64px rgba(0,0,0,.62)}
+.renamecard h3{margin:0 0 10px;font-size:15px;font-weight:700}
+.renamecard input{width:100%;padding:11px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.14);
+  background:rgba(0,0,0,.38);color:#fff;font-size:14px;outline:none}
+.renamecard input:focus{border-color:rgba(255,138,61,.5)}
+.renamecard .row{display:flex;gap:8px;margin-top:12px}
+.renamecard .hint2{font-size:11px;color:rgba(234,231,226,.45);margin-top:8px;line-height:1.7}
+@media (max-height:720px){
+  .newleaf{margin:0 auto 4px}
+  .nl-cord{height:16px}
+  .nl-leaf{width:50px;height:50px}
+}
 </style>
 </head>
 <body>
@@ -835,6 +967,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   </symbol>
   <symbol id="i-sticker" viewBox="0 0 24 24"><path d="M12 21a9 9 0 1 1 9-9c0 1.5-.4 2.6-1.2 3.4-.8.8-1.9 1.2-3.3 1.2h-2.1a2.1 2.1 0 0 0-1.5 3.6c.3.3.4.6.4 1 0 .6-.5.8-1.3.8Z"/><circle cx="9" cy="9.5" r="1.1" fill="currentColor" stroke="none"/><circle cx="15" cy="9.5" r="1.1" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1A1.7 1.7 0 0 0 8.9 19a1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1A1.7 1.7 0 0 0 4.6 8.9a1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
   <symbol id="i-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M8.4 14.2a4.2 4.2 0 0 0 7.2 0"/><circle cx="9.2" cy="9.6" r=".9" fill="currentColor" stroke="none"/><circle cx="14.8" cy="9.6" r=".9" fill="currentColor" stroke="none"/></symbol>
   <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.4V12l3.1 2"/></symbol>
@@ -937,6 +1070,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 </svg>
 
 <div id="app">
+<div id="chatView">
   <header class="topbar">
     <div class="brand">
       <div class="avatar" id="friendAvatar" aria-hidden="true"><span id="friendInitial">أ</span></div>
@@ -953,6 +1087,13 @@ input[type=range]{width:100%;accent-color:var(--acc)}
       <button class="iconbtn" id="btnSettings" aria-label="الإعدادات" title="الإعدادات"><svg><use href="#i-gear"/></svg></button>
     </div>
   </header>
+
+  <div class="convobar" id="convoBar">
+    <button type="button" class="coback" id="btnHome"><svg><use href="#i-back"/></svg><span>المحادثات</span></button>
+    <button type="button" class="cotitle" id="btnConvoTitle" aria-label="غيّر اسم المحادثة">
+      <span id="convoTitleTxt">محادثة جديدة</span><svg><use href="#i-edit"/></svg>
+    </button>
+  </div>
 
   <div class="chatwrap">
     <div id="chatbg"></div>
@@ -976,7 +1117,45 @@ input[type=range]{width:100%;accent-color:var(--acc)}
       <button type="submit" class="cbtn" id="send" aria-label="إرسال" disabled><svg class="leafbtn"><use href="#i-sendleaf"/></svg></button>
     </div>
   </form>
+  </div><!-- /chatView -->
+
+  <div id="home" class="home hidden" role="region" aria-label="المحادثات">
+    <div class="home-bg" aria-hidden="true"></div>
+    <div class="home-veil" aria-hidden="true"></div>
+    <div class="home-in">
+      <div class="home-head">
+        <div>
+          <div class="home-word" aria-label="ULTRON"><span class="wm-a">UL</span><span class="wm-b">TRON</span></div>
+          <div class="home-sub">محادثاتك — كل واحدة لوحدها، وشخصية ألترون من أول وجديد</div>
+        </div>
+        <button type="button" class="iconbtn" id="homeSettings" aria-label="الإعدادات"><svg><use href="#i-gear"/></svg></button>
+      </div>
+
+      <button type="button" class="newleaf" id="homeNew" aria-label="محادثة جديدة">
+        <span class="nl-sway" aria-hidden="true">
+          <span class="nl-cord"></span>
+          <span class="nl-leaf"><svg viewBox="0 0 64 64"><use href="#stk-leaf"/></svg></span>
+        </span>
+        <span class="nl-txt"><b>محادثة جديدة</b><small>صفحة بيضا من أول وجديد</small></span>
+      </button>
+
+      <div class="home-list" id="homeList"></div>
+    </div>
+  </div>
+</div><!-- /app -->
+
+<div id="renameDlg" class="renamebox hidden" role="dialog" aria-label="اسم المحادثة">
+  <div class="renamecard">
+    <h3>اسم المحادثة</h3>
+    <input id="renameInput" type="text" maxlength="42" dir="auto" placeholder="اسم قصير يوصّف الكلام" autocomplete="off">
+    <div class="hint2">الاسم بيتحط لوحده من أول رسالة، وتقدر تغيّره في أي وقت.</div>
+    <div class="row">
+      <button type="button" class="btn primary" id="renameSave" style="flex:1">حفظ</button>
+      <button type="button" class="btn" id="renameCancel">إلغاء</button>
+    </div>
+  </div>
 </div>
+
 
 <div id="scrim" class="scrim hidden"></div>
 
@@ -1280,6 +1459,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 /* =========================================================
    ألترون · v15 (إعادة بناء)
    v23: شخصية صاحب — برومبت جديد للصوت (Gemini + Groq) والاستمرار بنفس الصوت.
+   v24: شاشة محادثات (كروت زجاجية + ورقة معلّقة)، كل محادثة لوحدها، والقديم كله في «الأساسية».
    الملف مقسّم لموديولات واضحة: التخزين، المحادثات، العرض، المحركات، الملفات، الإعدادات.
    كل موديول بيتكلم مع التاني من خلال دوال محددة، عشان تعديل حاجة ميكسرش اللي جنبها.
    =========================================================
@@ -1724,8 +1904,10 @@ function pruneSessions(){
     const when = s.updated || s.created || msgTs(s.messages[s.messages.length - 1]) || 0;
     if(when && when < cut) continue;
     pruneMessages(s.messages);
-    const t = titleFor(s.messages);
-    if(t && t !== 'محادثة') s.title = t;
+    if(!s.titleLocked && (!s.title || s.title === 'محادثة')){
+      const t = titleFor(s.messages);
+      if(t && t !== 'محادثة') s.title = t;
+    }
     /* الجلسة النشطة بتفضل موجودة حتى لو فاضية — دي اللي المستخدم واقف فيها */
     if(s.messages.length || s.id === state.activeId) keep.push(s);
   }
@@ -2341,6 +2523,7 @@ function msgHTML(m){
 }
 
 function renderChat(){
+  syncConvoBar();
   if(!state.messages.length){ chatEl.innerHTML = welcomeHTML(); bindWelcome(); return; }
   chatEl.innerHTML = state.messages.map(msgHTML).join('');
   scrollBottom(false);
@@ -5778,16 +5961,20 @@ function openSession(id){
   if(!s) return;
   setActive(id);
   state.messages = s.messages;
+  hideHome();
   renderChat();
   closeSheets();
+  syncConvoBar();
 }
 function startNewChat(){
   const s = newSession();
   state.sessions.unshift(s);
   setActive(s.id);
   state.messages = s.messages;
+  hideHome();
   renderChat();
   closeSheets();
+  syncConvoBar();
   showPaperNote();
   $('#input').focus();
 }
@@ -5803,6 +5990,7 @@ function deleteSession(id){
       state.messages = s.messages;
     }
   }
+  try{ Store.delSession(id).catch(function(){ queueSave(); }); }catch(e){}  /* الحذف يتمسح من الجهاز كمان */
   saveChat();
   buildHistory();
   renderChat();
@@ -6808,6 +6996,7 @@ function wire(){
     cv.addEventListener('pointercancel', mkEnd);
     window.addEventListener('pointerup', mkEnd);
   })();
+  wireHome();
   $('#btnNew').addEventListener('click', function(){ closeSheets(); startNewChat(); });
   $('#btnHistory').addEventListener('click', function(){
     if(!$('#historySheet').classList.contains('hidden')){ closeSheets(); return; }
@@ -6825,7 +7014,7 @@ function wire(){
   });
   $('#histList').addEventListener('click', function(e){
     const del = e.target.closest('[data-del]');
-    if(del){ e.stopPropagation(); deleteSession(del.dataset.del); return; }
+    if(del){ e.stopPropagation(); deleteSessionAsk(del.dataset.del); return; }
     const it = e.target.closest('[data-sid]');
     if(it) openSession(it.dataset.sid);
   });
@@ -7224,9 +7413,253 @@ function fitHostBanner(){
   }catch(e){}
 }
 
+
+/* =========================================================
+   MODULE · v24 — شاشة المحادثات
+   الصفحة الأولى بقت قايمة محادثات: كروت زجاجية فوق خلفية الشجر، وورقة معلّقة
+   بتفتح محادثة جديدة. كل محادثة تاريخها لوحدها وشخصية ألترون من أول وجديد،
+   والكلام القديم كله اتحوّل مرة واحدة لمحادثة واحدة اسمها «الأساسية».
+   ========================================================= */
+const MIG24 = 'ultron.v24.merged.v1';
+const BASE_TITLE = 'الأساسية';
+let homeTimer = null, renameTarget = '';
+
+function convoList(){
+  return (state.sessions || []).filter(function(s){
+    return s && Array.isArray(s.messages) && s.messages.length;
+  }).sort(function(a, b){ return (b.updated || 0) - (a.updated || 0); });
+}
+function convoTitleOf(s){
+  if(!s) return 'محادثة';
+  return String(s.title || titleFor(s.messages || []) || 'محادثة');
+}
+function msgPreview(m){
+  if(!m) return '';
+  if(m.role === 'sticker') return 'ملصق';
+  const t = String(m.text || '').replace(/\[\[\d{1,2}(?:[,،]\d{1,2})*\]\]/g, '').replace(/\s+/g, ' ').trim();
+  if(t) return t;
+  if(m.stk) return 'ملصق';
+  if(m.img) return 'صورة';
+  if(m.pdf) return 'ملف PDF';
+  if(m.error) return 'رسالة ماوصلتش';
+  return '';
+}
+function shortWhen(ts){
+  if(!ts) return '';
+  const d = new Date(ts), now = new Date();
+  try{
+    if(d.toDateString() === now.toDateString()) return d.toLocaleTimeString('ar-EG', {hour:'2-digit', minute:'2-digit'});
+    const y = new Date(now.getTime() - 86400000);
+    if(d.toDateString() === y.toDateString()) return 'امبارح';
+    if(now.getTime() - d.getTime() < 7 * 86400000) return d.toLocaleDateString('ar-EG', {weekday:'long'});
+    return d.toLocaleDateString('ar-EG', {day:'numeric', month:'short'});
+  }catch(e){ return d.getDate() + '/' + (d.getMonth() + 1); }
+}
+
+/* الكلام القديم كله → محادثة واحدة اسمها «الأساسية»، من غير ما يتشال حرف */
+async function mergeOldHistory(){
+  if(lsGet(MIG24, false)) return;
+  const live = (state.sessions || []).filter(function(s){
+    return s && Array.isArray(s.messages) && s.messages.length;
+  });
+  if(!live.length){ lsSet(MIG24, true); return; }
+  let primary = live[0], wrote = true;
+  if(live.length === 1){
+    primary = live[0];
+  } else {
+    primary = live.slice().sort(function(a, b){
+      return (b.messages.length - a.messages.length) || ((a.created || 0) - (b.created || 0));
+    })[0];
+    const rows = [];
+    for(const s of live){
+      for(const m of s.messages) rows.push({m:m, t: (msgTs(m) || s.created || 0)});
+    }
+    rows.sort(function(a, b){ return a.t - b.t; });
+    const seen = {}, merged = [];
+    for(const r of rows){
+      const id = r.m && r.m.id;
+      if(id){ if(seen[id]) continue; seen[id] = 1; }
+      merged.push(r.m);
+    }
+    primary.messages = merged;
+    primary.created = Math.min.apply(null, live.map(function(s){ return s.created || Date.now(); }));
+    primary.updated = Math.max.apply(null, live.map(function(s){ return s.updated || 0; })) || Date.now();
+    primary.summary = '';          /* الملخص كان لمحادثة واحدة؛ الرسائل كلها موجودة، فالملخص يتعمل تاني */
+    primary.summaryCovered = 0;
+    for(const s of live){
+      if(s.id === primary.id) continue;
+      try{ await Store.delSession(s.id); }catch(e){ wrote = false; }
+    }
+  }
+  primary.title = BASE_TITLE;
+  primary.titleLocked = true;
+  try{ await Store.putSession(snapshot(primary)); }catch(e){ wrote = false; }
+  state.sessions = [primary];
+  state.activeId = primary.id;
+  state.messages = primary.messages;
+  setActive(primary.id);
+  const act = activeSession();
+  if(!act || !act.messages.length){
+    state.activeId = primary.id;
+    state.messages = primary.messages;
+    setActive(primary.id);
+  }
+  /* لو الكتابة على الجهاز فشلت، منعلّمش إن الترقية خلصت — تتعمل تاني بأمان
+     (التكرار بيشيل الرسائل المكرّرة بنفس الـ id، فمفيش حرف بيتكرر). */
+  if(!wrote) queueSave();
+  if(wrote || state.storage !== 'idb') lsSet(MIG24, true);
+}
+
+function renderHome(){
+  const box = $('#homeList');
+  if(!box) return;
+  const list = convoList();
+  if(!list.length){
+    box.innerHTML = '<div class="home-empty"><b>لسه مفيش محادثات</b>' +
+      '<span>دوس على الورقة اللي فوق وابدأ أول كلام مع ألترون.</span></div>';
+    return;
+  }
+  box.innerHTML = '<div class="home-sec"><span>محادثاتك</span><b>' + list.length + '</b></div>' +
+    list.map(function(s, i){
+      const last = s.messages[s.messages.length - 1];
+      const when = s.updated || s.created || msgTs(last);
+      return '<div class="hcard' + (s.id === state.activeId ? ' now' : '') + '" data-sid="' + esc(s.id) + '" role="button" tabindex="0"' +
+          ' style="animation-delay:' + Math.min(i * 30, 240) + 'ms">' +
+        '<span class="hc-gl" aria-hidden="true"></span>' +
+        '<span class="hc-leaf" aria-hidden="true"><svg><use href="#i-leaf"/></svg></span>' +
+        '<span class="hc-main">' +
+          '<span class="hc-top"><span class="hc-title">' + esc(convoTitleOf(s)) + '</span>' +
+          '<span class="hc-time">' + esc(shortWhen(when)) + '</span></span>' +
+          '<span class="hc-snip">' + esc(msgPreview(last).slice(0, 90) || 'محادثة فاضية') + '</span>' +
+        '</span>' +
+        '<span class="hc-tools">' +
+          '<button type="button" data-ren="' + esc(s.id) + '" aria-label="غيّر اسم المحادثة"><svg><use href="#i-edit"/></svg></button>' +
+          '<button type="button" data-del="' + esc(s.id) + '" aria-label="امسح المحادثة"><svg><use href="#i-trash"/></svg></button>' +
+        '</span>' +
+      '</div>';
+    }).join('');
+}
+
+function syncConvoBar(){
+  const el = $('#convoTitleTxt');
+  if(!el) return;
+  const s = activeSession();
+  const has = !!(state.messages && state.messages.length);
+  el.textContent = has ? convoTitleOf(s) : 'محادثة جديدة';
+  const bar = $('#convoBar');
+  if(bar) bar.classList.toggle('isnew', !has);
+}
+
+function isHomeShown(){
+  const h = $('#home');
+  return !!h && !h.classList.contains('hidden');
+}
+function showHome(anim){
+  const h = $('#home');
+  if(!h) return;
+  closeSheets();
+  closeSettings();
+  renderHome();
+  h.classList.remove('hidden', 'in', 'back', 'out');
+  void h.offsetWidth;
+  h.classList.add(anim === 'back' ? 'back' : 'in');
+  const cv = $('#chatView');
+  if(cv){ cv.classList.remove('push-in'); cv.classList.add('push-out'); }
+}
+function hideHome(){
+  const h = $('#home');
+  if(!h || h.classList.contains('hidden')) return;
+  h.classList.remove('in', 'back', 'out');
+  void h.offsetWidth;
+  h.classList.add('out');
+  clearTimeout(homeTimer);
+  homeTimer = setTimeout(function(){ h.classList.add('hidden'); h.classList.remove('out'); }, 290);
+  const cv = $('#chatView');
+  if(cv){ cv.classList.remove('push-out'); void cv.offsetWidth; cv.classList.add('push-in'); }
+}
+
+function openRename(id){
+  const s = state.sessions.find(function(x){ return x.id === id; });
+  if(!s) return;
+  renameTarget = id;
+  const inp = $('#renameInput');
+  if(!inp) return;
+  inp.value = convoTitleOf(s);
+  $('#renameDlg').classList.remove('hidden');
+  setTimeout(function(){ try{ inp.focus(); inp.select(); }catch(e){} }, 50);
+}
+function closeRename(){
+  const d = $('#renameDlg');
+  if(d) d.classList.add('hidden');
+  renameTarget = '';
+}
+function saveRename(){
+  const s = state.sessions.find(function(x){ return x.id === renameTarget; });
+  const inp = $('#renameInput');
+  if(!s || !inp){ closeRename(); return; }
+  const v = String(inp.value || '').replace(/\s+/g, ' ').trim().slice(0, 42);
+  if(!v){ toast('اكتب اسم للمحادثة الأول'); return; }
+  s.title = v;
+  s.titleLocked = true;
+  try{ Store.putSession(snapshot(s)).catch(function(){ queueSave(); }); }catch(e){ queueSave(); }
+  queueSave();
+  closeRename();
+  renderHome();
+  syncConvoBar();
+  toast('الاسم اتغيّر');
+}
+function deleteSessionAsk(id){
+  const s = state.sessions.find(function(x){ return x.id === id; });
+  if(!s) return;
+  if(!window.confirm('تحذف محادثة «' + convoTitleOf(s) + '»؟ الكلام فيها مش هيرجع تاني.')) return;
+  deleteSession(id);
+  renderHome();
+}
+
+function wireHome(){
+  const hNew = $('#homeNew');
+  if(hNew) hNew.addEventListener('click', function(){ startNewChat(); });
+  const hSet = $('#homeSettings');
+  if(hSet) hSet.addEventListener('click', function(){ requestSettings(); });
+  const bHome = $('#btnHome');
+  if(bHome) bHome.addEventListener('click', function(){ showHome('back'); });
+  const bTitle = $('#btnConvoTitle');
+  if(bTitle) bTitle.addEventListener('click', function(){ openRename(state.activeId); });
+  const list = $('#homeList');
+  if(list){
+    list.addEventListener('click', function(e){
+      const ren = e.target.closest('[data-ren]');
+      if(ren){ e.stopPropagation(); openRename(ren.getAttribute('data-ren')); return; }
+      const del = e.target.closest('[data-del]');
+      if(del){ e.stopPropagation(); deleteSessionAsk(del.getAttribute('data-del')); return; }
+      const card = e.target.closest('[data-sid]');
+      if(card) openSession(card.getAttribute('data-sid'));
+    });
+    list.addEventListener('keydown', function(e){
+      if(e.key !== 'Enter' && e.key !== ' ') return;
+      const card = e.target.closest('[data-sid]');
+      if(!card) return;
+      e.preventDefault();
+      openSession(card.getAttribute('data-sid'));
+    });
+  }
+  const rs = $('#renameSave');
+  if(rs) rs.addEventListener('click', saveRename);
+  const rc = $('#renameCancel');
+  if(rc) rc.addEventListener('click', closeRename);
+  const ri = $('#renameInput');
+  if(ri) ri.addEventListener('keydown', function(e){
+    if(e.key === 'Enter'){ e.preventDefault(); saveRename(); }
+    if(e.key === 'Escape'){ e.preventDefault(); closeRename(); }
+  });
+  const rd = $('#renameDlg');
+  if(rd) rd.addEventListener('click', function(e){ if(e.target === rd) closeRename(); });
+}
+
 /* ---------------- تشغيل ---------------- */
 async function init(){
   await loadAll();
+  try{ await mergeOldHistory(); }catch(e){}
   applyBackground();
   buildStickerGrid();
   buildBgGrid();
@@ -7241,6 +7674,9 @@ async function init(){
   applyFriendName();
   renderChat();
   syncStatus();
+  renderHome();
+  syncConvoBar();
+  if(convoList().length){ showHome('in'); } else { $('#home').classList.add('hidden'); }
   autoGrow();
   wire();
   maybeBirthday();
@@ -7315,6 +7751,7 @@ window.Ultron = {
   reactNote: reactNote, reactNoteCompact: reactNoteCompact, rxEmojiFromInput: rxEmojiFromInput,
   setPending: setPending, emojiOnly: emojiOnly, emoWrapHTML: emoWrapHTML, sendImageFile2: sendImageFile
 };
+Object.assign(window.Ultron, {renderHome: renderHome, showHome: showHome, hideHome: hideHome, isHomeShown: isHomeShown, openRename: openRename, saveRename: saveRename, closeRename: closeRename, mergeOldHistory: mergeOldHistory, convoList: convoList, syncConvoBar: syncConvoBar, deleteSessionAsk: deleteSessionAsk});
 
 if(document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
