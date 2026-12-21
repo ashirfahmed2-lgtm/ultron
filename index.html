@@ -655,6 +655,15 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .msg.user .btime{color:rgba(255,255,255,.66)}
 .ticks{display:inline-flex;align-items:center;line-height:0}
 .ticks svg{width:15px;height:11px;display:block}
+/* علامة الرسالة: ورقة شجر أول ما تبعت، وبتتحول لشجرة برقوق مزهرة لما ألترون يرد */
+.mk{display:inline-flex;align-items:center;line-height:0}
+.mk svg{display:block}
+.mk-leaf{color:rgba(255,255,255,.72)}
+.mk-leaf svg{width:12px;height:12px}
+.mk-tree svg{width:18px;height:16px}
+.mk-tree{animation:mkPop .42s cubic-bezier(.2,.9,.3,1.35) both}
+@keyframes mkPop{0%{transform:scale(.5);opacity:.15}60%{transform:scale(1.14)}100%{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){.mk-tree{animation:none}}
 .msg.stick .sticktime{position:static;margin-top:3px;justify-content:center;color:var(--dim)}
 
 /* --- اسم الصاحب جوه فقاعته --- */
@@ -1469,6 +1478,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
    ألترون · v15 (إعادة بناء)
    v23: شخصية صاحب — برومبت جديد للصوت (Gemini + Groq) والاستمرار بنفس الصوت.
    v24: شاشة محادثات (كروت زجاجية + ورقة معلّقة)، كل محادثة لوحدها، والقديم كله في «الأساسية».
+   v25: علامة ورقة تحت رسالة المستخدم بتتحول لشجرة برقوق مزهرة لما الرد يوصل، وفهم الأخطاء الإملائية واللهجة المكسرة، وزرار الرجوع بيرجع لشاشة المحادثات.
    الملف مقسّم لموديولات واضحة: التخزين، المحادثات، العرض، المحركات، الملفات، الإعدادات.
    كل موديول بيتكلم مع التاني من خلال دوال محددة، عشان تعديل حاجة ميكسرش اللي جنبها.
    =========================================================
@@ -2407,11 +2417,48 @@ function techHTML(m){
     '<button type="button" class="tcopy" data-techcopy="1">نسخ التفاصيل</button></details>';
 }
 
-function ticksHTML(){
-  return '<span class="ticks" aria-label="اتقرأت"><svg viewBox="0 0 16 11" fill="none" aria-hidden="true">' +
-    '<path d="M1 6.3 3.9 9.2 9.7 2.1" stroke="#53bdeb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '<path d="M6.6 8.9 7.5 9.9 13.9 2.6" stroke="#53bdeb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>' +
-    '</svg></span>';
+/* ورقة الشجر: علامة الرسالة اللي المستخدم بعتها ولسه مفيش رد (زي علامة صح واحدة) */
+function leafMarkSVG(){
+  return '<svg viewBox="0 0 14 14" fill="none" aria-hidden="true">' +
+    '<path d="M2.7 11.3C2 6.6 5.2 2.7 11.3 2.2c.7 5.1-2.5 8.5-8.6 9.1Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/>' +
+    '<path d="M3.3 10.8C5.2 8.3 7.2 6.1 9.5 4.2" stroke="currentColor" stroke-width=".85" stroke-linecap="round" opacity=".7"/>' +
+    '</svg>';
+}
+/* شجرة برقوق مزهرة: علامة الرد وصل (زي علامتين صح) */
+function treeMarkSVG(){
+  return '<svg viewBox="0 0 20 18" fill="none" aria-hidden="true">' +
+    /* الجذع والفروع: عشان تبان شجرة مش كوم ورد */
+    '<path d="M10 17.4V11.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>' +
+    '<path d="M10 13.7 6.8 10.9M10 12.7l3.2-2.8" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"/>' +
+    /* شجرة برقوق مزهرة: زهر وردي فاتح فوق الفروع */
+    '<circle cx="6.3" cy="7.1" r="1.9" fill="#ff9fc4"/>' +
+    '<circle cx="13.7" cy="6.8" r="1.9" fill="#ff9fc4"/>' +
+    '<circle cx="10" cy="4.7" r="2.3" fill="#ffb7d5"/>' +
+    '<circle cx="8.4" cy="8.9" r="1.35" fill="#ffb7d5"/>' +
+    '<circle cx="11.7" cy="9.1" r="1.35" fill="#ff9fc4"/>' +
+    '<circle cx="10" cy="4.7" r=".65" fill="#e8558e"/>' +
+    '<circle cx="6.3" cy="7.1" r=".5" fill="#e8558e"/>' +
+    '<circle cx="13.7" cy="6.8" r=".5" fill="#e8558e"/>' +
+    '</svg>';
+}
+/* هل ألترون رد على الرسالة دي؟ (الرد اللي بعده في نفس المحادثة) */
+function replyCame(m){
+  const list = state.messages || [];
+  const i = list.indexOf(m);
+  if(i < 0) return false;
+  for(let j = i + 1; j < list.length; j++){
+    const x = list[j];
+    if(!x) continue;
+    if(x.role === 'model' && !x.error) return true;
+    if(x.role === 'user' || x.role === 'sticker') return false;
+  }
+  return false;
+}
+function ticksHTML(m){
+  if(m && replyCame(m)){
+    return '<span class="mk mk-tree" role="img" aria-label="ألترون رد" title="ألترون رد">' + treeMarkSVG() + '</span>';
+  }
+  return '<span class="mk mk-leaf" role="img" aria-label="اتبعتت" title="اتبعتت">' + leafMarkSVG() + '</span>';
 }
 function avatarHTML(cls){
   const initial = (friendName() || 'أ').trim().charAt(0);
@@ -2419,7 +2466,7 @@ function avatarHTML(cls){
 }
 /* الوقت جوه الفقاعة في الركن، وعليه علامات القراءة لو الرسالة من عند المستخدم */
 function bubbleTime(m){
-  return '<span class="btime" dir="ltr">' + esc(m.time || '') + (m.role === 'user' ? ticksHTML() : '') + '</span>';
+  return '<span class="btime" dir="ltr">' + esc(m.time || '') + (m.role === 'user' ? ticksHTML(m) : '') + '</span>';
 }
 function engineLabel(e){
   if(e === 'groq') return 'Groq';
@@ -2472,7 +2519,7 @@ function msgHTML(m){
     const st = stickerById(m.text);
     return '<div class="msg stick" data-id="' + m.id + '"><div class="sticker-msg" role="img" aria-label="' + esc(st.label) + '">' +
       stickerSVG(m.text) + '</div>' +
-      '<div class="btime sticktime" dir="ltr">' + esc(m.time || '') + ticksHTML() + '</div>' +
+      '<div class="btime sticktime" dir="ltr">' + esc(m.time || '') + ticksHTML(m) + '</div>' +
       rxChipsHTML(m) +
       '<div class="meta">' + reactBtnHTML() + '</div></div>';
   }
@@ -2548,6 +2595,19 @@ function bindWelcome(){
   if(wp) wp.addEventListener('click', function(){ pickImage(); });
 }
 
+/* بنرجّع نرسم رسالة المستخدم اللي قبل الرد، عشان الورقة تبقى شجرة في نفس اللحظة */
+function markReplyLanded(m){
+  const list = state.messages || [];
+  const i = list.indexOf(m);
+  if(i < 0) return;
+  for(let j = i - 1; j >= 0; j--){
+    const x = list[j];
+    if(!x) continue;
+    if(x.role === 'user' || x.role === 'sticker'){ refreshMsg(x.id); return; }
+    if(x.role === 'model') return;
+  }
+}
+
 function addMessage(m){
   m.id = m.id || uid();
   m.time = m.time || nowTime();
@@ -2558,6 +2618,8 @@ function addMessage(m){
     chatEl.insertAdjacentHTML('beforeend', msgHTML(m));
     scrollBottom(true);
   }
+  /* الرد وصل؟ العلامة تحت رسالة المستخدم بتتحول لشجرة على طول */
+  if(m.role === 'model' && !m.error) markReplyLanded(m);
   return m;
 }
 
@@ -2747,6 +2809,14 @@ const SYSTEM_PROMPT = [
 '- استخدم اللي فاكره من المحادثة (والملخص) ومتسألوش عن حاجة قالها قبل كده.',
 '- لو هو زهقان أو حابس كلامه، سيبله مساحة: جملة قصيرة تسأله عن يومه أو تقوله إنك موجود، بدل أسئلة كتير.',
 '',
+'لو كتب بغلط إملائي أو بلهجة مكسرة أو رسالة مشوّشة:',
+'- هو بيكتب بسرعة من الموبايل، فبيحصل غلطات إملائية وهمزات ناقصة وحروف مبدّلة وكلام من غير تشكيل ومسافات ناقصة. أول حاجة افهم المقصود من السياق.',
+'- لو المعنى واضح من السياق: رد على المقصود عادي كأن كلامه سليم، بس ابدأ بهزارة خفيفة قصيرة على الغلطة («يا بني إنت كاتب إيه 😄»، «إيه الكلام ده يا صاحبي 😂») وبعدها الرد نفسه.',
+'- لو الرسالة مشوّشة والمعنى مش واضح خالص: هزار خفيف الأول على الكلمة الغلط («إيه ده يا صاحبي 😄 إنت كاتب إيه؟»)، وبعدها اسأله يقصد إيه في جملة واحدة قصيرة.',
+'- الهزار خفيف وقصير زي الصاحب — ضحك معاه مش عليه، وممنوع سخرية أو تقليل منه. مرة واحدة وخلاص، ومش لازم تهزّر على كل غلطة صغيرة.',
+'- ممنوع تصححله الكتابة أو تقوله «الكتابة الصح كذا» أو تشرحله الهمزات، وممنوع تسأل بأسلوب رسمي جاف زي «هل تقصد كذا؟» — الهزار بيغطي الكلام.',
+'- نفس الحاجة لو كتب عربي بحروف إنجليزي (فرانكو) أو بإيموجي وسط الكلام: افهم ورد عادي، وهزّر خفيف لو الشكل غريب فعلًا.',
+'',
 'الشغل التقني زي ما هو، بس بصوتك:',
 '- لو سأل سؤال تقني أو طلب كود أو شرح أو حساب، جاوب صح وكامل وبالدقة اللي يستاهلها، وبنفس صوت الصاحب — من غير رسمية، ومن غير هزار جوه الكود أو الأرقام.',
 '- لو مش متأكد من معلومة أو رقم، قول كده ومتخمّنش.',
@@ -2789,7 +2859,8 @@ const SYSTEM_PROMPT_COMPACT = [
 '- ماركداون خفيف. لو طلب حاجة تقنية جاوب صح بنفس صوتك.',
 '- لو بعت صورة ومعاها طلب، نفّذ الطلب على الصورة (حل، اقرا، ترجم، استخرج) ومتكتفيش بوصفها. لو الصورة فيها نص مطبوع، اقراه سطر سطر ونفّذ على اللي مكتوب، ولو مش واضح قول كده ومتخمّنش.',
 '- خلي الردود قصيرة إلا لو طلب تفصيل.',
-'- لو صحّح كلمة في رسالة قديمة، اعتبر التصحيح هو الصح وكمّل نفس الحوار من نفس النقطة.'
+'- لو صحّح كلمة في رسالة قديمة، اعتبر التصحيح هو الصح وكمّل نفس الحوار من نفس النقطة.',
+'- بيكتب بسرعة من الموبايل: غلطات إملائية وهمزات وحروف مبدّلة وفرانكو. لو المعنى واضح رد على المقصود وابدأ بهزارة خفيفة على الغلطة («يا بني إنت كاتب إيه 😄»)؛ ولو مش واضح هزّر الأول واسأله يقصد إيه في جملة قصيرة. ممنوع تصححله كتابته ولا تتكلم رسمي.'
 ].join('\n');
 
 function sysPromptCompact(){
@@ -5971,6 +6042,7 @@ function openSession(id){
   setActive(id);
   state.messages = s.messages;
   hideHome();
+  pushChatEntry();
   renderChat();
   closeSheets();
   syncConvoBar();
@@ -5981,6 +6053,7 @@ function startNewChat(){
   setActive(s.id);
   state.messages = s.messages;
   hideHome();
+  pushChatEntry();
   renderChat();
   closeSheets();
   syncConvoBar();
@@ -7635,7 +7708,7 @@ function wireHome(){
   const hSet = $('#homeSettings');
   if(hSet) hSet.addEventListener('click', function(){ requestSettings(); });
   const bHome = $('#btnHome');
-  if(bHome) bHome.addEventListener('click', function(){ showHome('back'); });
+  if(bHome) bHome.addEventListener('click', function(){ showHome('back'); dropChatEntry(); });
   const bTitle = $('#btnConvoTitle');
   if(bTitle) bTitle.addEventListener('click', function(){ openRename(state.activeId); });
   const list = $('#homeList');
@@ -7668,6 +7741,28 @@ function wireHome(){
   const rd = $('#renameDlg');
   if(rd) rd.addEventListener('click', function(e){ if(e.target === rd) closeRename(); });
 }
+
+/* ---------------- زرار الرجوع (أندرويد) ----------------
+   من جوه المحادثة، الرجوع بيرجّع لشاشة المحادثات بدل ما يقفل البرنامج.
+   من شاشة المحادثات نفسها، الرجوع بيقفل زي أي تطبيق عادي. */
+let backEntry = false;
+function pushChatEntry(){
+  if(backEntry) return;
+  try{ history.pushState({ultron:'chat'}, ''); backEntry = true; }catch(e){ backEntry = false; }
+}
+function dropChatEntry(){
+  if(!backEntry) return;
+  backEntry = false;
+  try{ history.back(); }catch(e){}
+}
+window.addEventListener('popstate', function(){
+  if(backEntry){                       /* الرجوع ده كان بيتاعنا: نقفل المحادثة بس */
+    backEntry = false;
+    if(!isHomeShown()) showHome('back');
+    return;
+  }
+  if(!isHomeShown()) showHome('back');
+});
 
 /* ---------------- تشغيل ---------------- */
 async function init(){
@@ -7762,6 +7857,7 @@ window.Ultron = {
   openEmojiSheet: openEmojiSheet, parseReactReply: parseReactReply, decideAppReaction: decideAppReaction,
   pickAppReaction: pickAppReaction, rxSad: rxSad, rxLastApp: rxLastApp, rxChipsHTML: rxChipsHTML,
   reactNote: reactNote, reactNoteCompact: reactNoteCompact, rxEmojiFromInput: rxEmojiFromInput,
+  ticksHTML: ticksHTML, replyCame: replyCame, markReplyLanded: markReplyLanded, pushChatEntry: pushChatEntry, dropChatEntry: dropChatEntry,
   setPending: setPending, emojiOnly: emojiOnly, emoWrapHTML: emoWrapHTML, sendImageFile2: sendImageFile
 };
 Object.assign(window.Ultron, {renderHome: renderHome, showHome: showHome, hideHome: hideHome, isHomeShown: isHomeShown, openRename: openRename, saveRename: saveRename, closeRename: closeRename, mergeOldHistory: mergeOldHistory, convoList: convoList, syncConvoBar: syncConvoBar, deleteSessionAsk: deleteSessionAsk});
