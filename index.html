@@ -829,13 +829,13 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .home-bg{
   position:absolute;inset:-7%;z-index:0;background-color:var(--chatbg);background-image:var(--chatbgimg);
   background-size:cover;background-position:center;background-repeat:no-repeat;
-  filter:blur(1.5px) saturate(108%);transform:scale(1.02);
+  filter:blur(1.1px) saturate(112%);transform:scale(1.02);
 }
 .home-veil{
   position:absolute;inset:0;z-index:1;pointer-events:none;
   background:
     radial-gradient(115% 62% at 50% -12%,rgba(255,138,61,.18),rgba(226,69,47,.05) 45%,transparent 68%),
-    linear-gradient(180deg,rgba(6,8,11,.58) 0%,rgba(6,8,11,.84) 52%,rgba(6,8,11,.95) 100%);
+    linear-gradient(180deg,rgba(4,6,9,.88) 0%,rgba(4,6,9,.76) 36%,rgba(4,6,9,.46) 68%,rgba(4,6,9,.66) 100%);
 }
 .home-in{position:relative;z-index:2;display:flex;flex-direction:column;height:100%;min-height:0;
   padding:calc(env(safe-area-inset-top) + 12px) 15px calc(env(safe-area-inset-bottom) + 10px)}
@@ -864,9 +864,13 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   display:flex;flex-direction:column;align-items:center;touch-action:manipulation}
 .newleaf:active .nl-leaf{transform:scale(.94)}
 .nl-sway{display:flex;flex-direction:column;align-items:center;transform-origin:50% 0;animation:leafSway 6.6s ease-in-out infinite}
-.nl-cord{width:1.5px;height:24px;border-radius:2px;
-  background:linear-gradient(180deg,rgba(255,214,170,.08),rgba(255,214,170,.62))}
-.nl-leaf{width:60px;height:60px;display:block;filter:drop-shadow(0 12px 18px rgba(0,0,0,.55));transition:transform .16s ease}
+.nl-twig{display:block;width:118px;height:34px;margin-bottom:-3px}
+.nl-twig svg{width:100%;height:100%;display:block;overflow:visible}
+.nl-twig .tw{stroke:rgba(255,190,130,.40);stroke-width:4.5;stroke-linecap:round;fill:none}
+.nl-twig .tw.thin{stroke-width:2.6}
+.nl-twig .cord{stroke:rgba(255,214,170,.55);stroke-width:1.4;fill:none}
+.nl-twig .knot{fill:rgba(255,214,170,.7)}
+.nl-leaf{width:68px;height:68px;display:block;filter:drop-shadow(0 14px 20px rgba(0,0,0,.6));transition:transform .16s ease}
 .nl-leaf svg{width:100%;height:100%;display:block}
 .nl-txt{margin-top:7px;display:flex;flex-direction:column;align-items:center;gap:1px}
 .nl-txt b{font-size:13.5px;font-weight:700;color:#ffd9b0;letter-spacing:.01em}
@@ -882,8 +886,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .hcard{
   position:relative;display:flex;align-items:center;gap:11px;width:100%;text-align:right;
   padding:12px 12px;border-radius:20px;overflow:hidden;cursor:pointer;
-  background:linear-gradient(155deg,rgba(255,255,255,.09),rgba(255,255,255,.028) 58%,rgba(255,255,255,.055));
-  border:1px solid rgba(255,255,255,.115);
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 58%,rgba(255,255,255,.06)),rgba(9,11,15,.44);
+  border:1px solid rgba(255,255,255,.12);
   box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10);
   -webkit-backdrop-filter:blur(16px) saturate(132%);backdrop-filter:blur(16px) saturate(132%);
   transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease;
@@ -942,8 +946,8 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 .renamecard .hint2{font-size:11px;color:rgba(234,231,226,.45);margin-top:8px;line-height:1.7}
 @media (max-height:720px){
   .newleaf{margin:0 auto 4px}
-  .nl-cord{height:16px}
-  .nl-leaf{width:50px;height:50px}
+  .nl-twig{height:26px}
+  .nl-leaf{width:56px;height:56px}
 }
 </style>
 </head>
@@ -1133,7 +1137,12 @@ input[type=range]{width:100%;accent-color:var(--acc)}
 
       <button type="button" class="newleaf" id="homeNew" aria-label="محادثة جديدة">
         <span class="nl-sway" aria-hidden="true">
-          <span class="nl-cord"></span>
+          <span class="nl-twig"><svg viewBox="0 0 120 40" preserveAspectRatio="none">
+            <path class="tw" d="M8 9C38 13 66 13 94 10"/>
+            <path class="tw thin" d="M94 10c8 0 16 3 22 8"/>
+            <path class="cord" d="M60 40C59 30 62 21 61 11"/>
+            <circle class="knot" cx="61" cy="11" r="2.2"/>
+          </svg></span>
           <span class="nl-leaf"><svg viewBox="0 0 64 64"><use href="#stk-leaf"/></svg></span>
         </span>
         <span class="nl-txt"><b>محادثة جديدة</b><small>صفحة بيضا من أول وجديد</small></span>
