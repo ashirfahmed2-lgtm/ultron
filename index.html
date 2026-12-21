@@ -1011,6 +1011,72 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   .nl-twig{height:26px}
   .nl-leaf{width:56px;height:56px}
 }
+
+/* ================= v27: الشاشة بتاخد بالِت الخلفية ================= */
+#home{
+  --h-acc:#ff8a3d;--h-acc-l:#ffd9b0;--h-acc-d:#b8321f;
+  --h-glow:rgba(255,138,61,.18);--h-glow2:rgba(120,170,220,.12);
+  --h-card:rgba(9,11,15,.46);--h-line:rgba(255,255,255,.12);
+  --h-text:#f5f1eb;--h-dim:rgba(234,231,226,.6);
+  --h-veil:.86;--h-veilc:4,6,9;--h-blur:0px;
+}
+#home .home-veil{
+  background:
+    radial-gradient(115% 62% at 50% -12%,var(--h-glow),transparent 70%),
+    radial-gradient(90% 55% at 86% 12%,var(--h-glow2),transparent 72%),
+    linear-gradient(180deg,rgba(var(--h-veilc),var(--h-veil)) 0%,rgba(var(--h-veilc),.62) 38%,rgba(var(--h-veilc),.40) 70%,rgba(var(--h-veilc),.66) 100%);
+}
+#home .home-word .wm-a{background:linear-gradient(135deg,var(--h-acc-l),var(--h-acc) 55%,var(--h-acc-d));-webkit-background-clip:text;background-clip:text}
+#home .home-word .wm-b{background:linear-gradient(135deg,var(--h-acc),var(--h-acc-d) 65%,var(--h-acc-d));-webkit-background-clip:text;background-clip:text}
+#home .home-sub{color:var(--h-dim)}
+#home .homebgbtn{border-color:var(--h-line);color:var(--h-dim)}
+#home .homebgbtn:active{background:var(--h-glow);border-color:var(--h-acc);color:var(--h-acc-l)}
+#home .nl-txt b{color:var(--h-acc-l)}
+#home .nl-txt small{color:var(--h-dim)}
+#home .nl-twig .tw{stroke:var(--h-acc);opacity:.48}
+#home .nl-twig .tw.thin{opacity:.34}
+#home .nl-twig .cord{stroke:var(--h-acc-l);opacity:.6}
+#home .nl-twig .knot{fill:var(--h-acc-l);opacity:.75}
+#home .nl-leaf{filter:drop-shadow(0 14px 20px rgba(0,0,0,.6)) drop-shadow(0 0 20px var(--h-glow))}
+#home .nl-leaf svg{transition:filter .3s ease}
+#home .hcard{
+  background:linear-gradient(155deg,rgba(255,255,255,.10),rgba(255,255,255,.035) 58%,rgba(255,255,255,.06)),var(--h-card);
+  border-color:var(--h-line);
+}
+#home .hcard:active{border-color:var(--h-acc);box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+#home .hcard.now{border-color:var(--h-acc);box-shadow:0 12px 28px rgba(0,0,0,.42),inset 0 1px 0 rgba(255,255,255,.10),0 0 0 1px var(--h-glow)}
+#home .hc-gl{background:radial-gradient(120% 90% at 92% -25%,var(--h-glow),transparent 58%)}
+#home .hc-leaf{background:radial-gradient(circle at 34% 24%,var(--h-glow),transparent 70%);border-color:var(--h-line)}
+#home .hc-title{color:var(--h-text)}
+#home .hc-time,#home .hc-snip{color:var(--h-dim)}
+#home .hc-tools button{color:var(--h-dim)}
+#home .home-sec{color:var(--h-dim)}
+#home .home-sec b{color:var(--h-acc-l)}
+#home .home-empty{border-color:var(--h-line);background:rgba(255,255,255,.03)}
+#home .home-empty b{color:var(--h-text)}
+#home .home-empty span{color:var(--h-dim)}
+
+/* خلفية من صورة المستخدم */
+.home-scene.custom{background:#070a0e center center/cover no-repeat}
+#home[data-scene="custom"] .home-bg{display:none}
+#home[data-scene="custom"] .home-rain{display:none}
+#home[data-scene="custom"] .home-scene{z-index:1}
+
+/* كارت «صورة من عندك» */
+.bgcard.own .prev{display:grid;place-items:center;background:
+  radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.08),transparent 60%),#0b0f14}
+.bgcard.own .prev .ic{width:30px;height:30px;stroke:rgba(240,235,228,.62);fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.bgcard.own .prev .im{position:absolute;inset:0;background:center center/cover no-repeat}
+.bgcard.own .prev .im::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(6,8,11,.55))}
+.bgcard.own.sel .prev .im{opacity:1}
+
+/* طبقات جو إضافية للمشاهد (v27) */
+@keyframes hMist{0%{transform:translate3d(-3%,0,0)}50%{transform:translate3d(3%,0,0)}100%{transform:translate3d(-3%,0,0)}}
+@keyframes hDrift{0%{transform:translate3d(0,0,0)}100%{transform:translate3d(-14px,26px,0)}}
+.sc-mist{animation:hMist 46s ease-in-out infinite}
+.sc-drift{animation:hDrift 38s linear infinite}
+@media (prefers-reduced-motion:reduce){.sc-mist,.sc-drift{animation:none}}
+
 </style>
 </head>
 <body>
@@ -1240,6 +1306,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   <div class="grip"></div>
   <h3>خلفية شاشة المحادثات <span>خاصة بالشاشة دي، ومش بتغيّر خلفيات الشات</span></h3>
   <div class="bggrid" id="bgHomeGrid"></div>
+  <input type="file" id="homeOwnInput" accept="image/*" hidden>
 </div>
 
 <div id="scrim" class="scrim hidden"></div>
@@ -1472,6 +1539,7 @@ input[type=range]{width:100%;accent-color:var(--acc)}
     <div class="card" id="cardEngines">
       <div class="ttl"><svg><use href="#i-bot"/></svg> المحركات — مين شغال دلوقتي</div>
       <div id="engList" style="display:grid;gap:8px"></div>
+      <div class="hint2" id="engineOrderLine" style="margin-top:8px">الترتيب: جروك (الأساسي) ← OpenRouter ← Gemini (آخر حل)</div>
       <button class="btn block" id="testAllEngines" style="margin-top:10px">اختبر التلاتة</button>
       <div class="note"><svg><use href="#i-info"/></svg><span>التلاتة بيشوفوا الصور. لو محرك وقع، أي رسالة معاها صورة بتتحول لوحده للتاني — مش هتشوف «مفيش حاجة اتبعتت» تاني.</span></div>
     </div>
@@ -2929,7 +2997,7 @@ const SYSTEM_PROMPT_COMPACT = [
 '- مصري عامي: «إيه، إزاي، ليه، عشان، مش، خلاص، بقى، مفيش». ممنوع فصحى. جمل قصيرة زي الشات، ومفيش قوائم في الكلام العادي.',
 '- بيهزر؟ هزار خفيف قصير مش تقيل. زعلان؟ تعاطف الأول بجملة قصيرة، ومفيش نكت ولا مواعظ ولا «متزعلش»؛ بعدها سؤال واحد بس.',
 '- عنده رأي: لو رأيك مختلف قوله بالسبب، ومتبدأش بمجاملة.',
-'- لو مش متأكد قول كده، ومتخترعش معلومات ولا روابط. مفيش بحث في جوجل على المحرك ده.',
+'- لو مش متأكد قول كده، ومتخترعش معلومات ولا روابط. لو مفيش نتايج بحث في السياق، جاوب من معرفتك وقول إن ده من غير بحث — ومتقولش إنك مش متصل بالإنترنت أو إنك مش بتعرف تبحث.',
 '- ماركداون خفيف. لو طلب حاجة تقنية جاوب صح بنفس صوتك.',
 '- لو بعت صورة ومعاها طلب، نفّذ الطلب على الصورة (حل، اقرا، ترجم، استخرج) ومتكتفيش بوصفها. لو الصورة فيها نص مطبوع، اقراه سطر سطر ونفّذ على اللي مكتوب، ولو مش واضح قول كده ومتخمّنش.',
 '- خلي الردود قصيرة إلا لو طلب تفصيل.',
@@ -3848,6 +3916,8 @@ function groqMessages(cont){
       if(older.length) sys += '\n\nاللي اتقال قبل كده في نفس المحادثة (كمّل عليه، متعيدوش):\n' + older.join('\n');
     }
   }catch(e){}
+  if(state.searchDigest) sys += searchDigestBlock();
+  else if(state.searchFailed && !state.noSearch) sys += SEARCH_FAILED_NOTE;
   const out = [{role:'system', content: sys}];
   let dropped = 0;
   const all = buildContents();
@@ -4119,9 +4189,10 @@ const VISION_MAX_IMAGES = 3;
 
 function engineChain(needVision){
   const out = [];
-  if(state.key) out.push({id:'gemini', label:'Gemini'});
+  /* v27: جروك هو الأساس في كل حاجة (شات، ملفات، صور، بحث). Gemini آخر حل. */
   if(state.groq) out.push({id:'groq', label:'Groq'});
   if(state.openrouter) out.push({id:'openrouter', label:'OpenRouter'});
+  if(state.key) out.push({id:'gemini', label:'Gemini'});
   /* لو المستخدم اختار محرك معيّن للصور من الإعدادات، بنقدّمه */
   const pref = state.visionPref || lsGet(LS.vision, '');
   if(needVision && pref){
@@ -4234,7 +4305,10 @@ function oaiTextOf(m){
 function oaiMessages(opts){
   opts = opts || {};
   const src = ctxSource().slice(-GROQ_WINDOW);
-  const out = [{role:'system', content: opts.compact === false ? sysPrompt() : sysPromptCompact()}];
+  let sys0 = opts.compact === false ? sysPrompt() : sysPromptCompact();
+  if(state.searchDigest) sys0 += searchDigestBlock();
+  else if(state.searchFailed && !state.noSearch) sys0 += SEARCH_FAILED_NOTE;
+  const out = [{role:'system', content: sys0}];
   let lastUser = -1;
   for(const m of src){
     const txt = oaiTextOf(m).trim();
@@ -4430,6 +4504,28 @@ async function answerRequest(handlers, lu, cont){
   if(!chain.length) throw appErr('no_key');
   const tried = [];
   let last = null;
+  /* البحث بقى شغال على كل المحركات: لو اللي بيرد مش Gemini، بنجيب نتايج
+     البحث الأول من Gemini (الوحيد اللي عنده أداة بحث) وبنبعتها له في السياق. */
+  state.searchDigest = null; state.searchSources = null; state.searchFailed = false;
+  if(state.search && !state.noSearch && !needVision && !(cont && cont.text)){
+    const first = chain[0];
+    const q = lu && String(lu.text || '').trim();
+    if(first && first.id === 'groq' && q){
+      /* البحث بقى على جروك نفسه — مش محتاجين جسر Gemini */
+      state.searchDigest = null; state.searchSources = null; state.searchFailed = false;
+    } else if(first && first.id !== 'gemini' && q){
+      try{
+        if(base.onSearch) base.onSearch([q.slice(0, 60)]);
+        const sb = await bridgeSearch(q);
+        if(sb && sb.ok && sb.digest){
+          state.searchDigest = sb.digest;
+          state.searchSources = sb.sources || [];
+        } else {
+          state.searchFailed = true;
+        }
+      }catch(e){ state.searchFailed = true; }
+    }
+  }
   /* لو محرك بدأ ينزّل نص وبعدها وقع، النص ده ملك المستخدم: مينفعش يتمسح
      ويتحط مكانه رد قصير من المحرك الاحتياطي. بنحفظه ونكمّل عليه. */
   let kept = '', keptFrom = '';
@@ -4445,11 +4541,23 @@ async function answerRequest(handlers, lu, cont){
     });
     try{
       let out;
+      const wantSearch = !!(state.search && !state.noSearch && !needVision && !(cont && cont.text) && !state.searchFailed);
       if(eng.id === 'gemini') out = await streamGemini(H, cont);
+      else if(eng.id === 'groq' && wantSearch){
+        out = await groqSearchAnswer(H, (lu && lu.text) || '', cont);
+        if(out && out.unsupported){
+          state.searchFailed = true;
+          if(base.onSearchFailed) base.onSearchFailed();
+          out = await streamGroq(H, cont);
+        }
+      }
       else if(eng.id === 'groq') out = needVision ? await streamGroqVision(H, cont) : await streamGroq(H, cont);
       else out = await streamOpenRouter(H, needVision, cont);
       if(out && out.text && out.text.trim()){
         out.engine = eng.id;
+        if(state.searchSources && state.searchSources.length && !(out.sources && out.sources.length)){
+          out.sources = state.searchSources.slice(0, 6);
+        }
         if(out.model) out.model = out.model;
         if(kept) { out.carried = kept; out.carriedFrom = keptFrom; }
         return out;
@@ -8486,6 +8594,516 @@ function setHomeBg(id){
   toast('خلفية الشاشة اتغيرت');
 }
 
+/* ================= v27: بالِت الشاشة + خلفية من صورة المستخدم ================= */
+const HOME_PAL_KEY = 'ultron.homepal.v1';
+const HOME_OWN_KEY = 'ultron.homeown.v1';
+let homeOwnURL = '';
+let homeOwnPal = null;
+
+/* ألوان المشاهد الجاهزة — كل مشهد له مزاجه */
+const SCENE_PAL = {
+  rain:    {acc:'#8ab6e0', accL:'#d6e7f7', accD:'#2c4a68', glow:'rgba(122,160,200,.22)', glow2:'rgba(255,150,80,.07)', card:'rgba(9,13,19,.48)', line:'rgba(180,205,230,.15)', text:'#f3f0ea', dim:'rgba(232,236,242,.62)', veil:.84, veilc:'5,8,12', rot:180, sat:'0.75'},
+  penguin: {acc:'#8fd8f0', accL:'#e6f8ff', accD:'#2b6f8c', glow:'rgba(120,200,235,.20)', glow2:'rgba(170,225,255,.09)', card:'rgba(8,16,24,.46)', line:'rgba(170,215,240,.17)', text:'#f2f7fa', dim:'rgba(226,238,246,.64)', veil:.78, veilc:'4,9,14', rot:190, sat:'0.8'},
+  bear:    {acc:'#ffb877', accL:'#ffe6c8', accD:'#8a4a20', glow:'rgba(255,170,110,.18)', glow2:'rgba(120,160,210,.09)', card:'rgba(12,11,12,.48)', line:'rgba(255,200,160,.15)', text:'#f7f1ea', dim:'rgba(238,230,220,.64)', veil:.82, veilc:'7,6,7', rot:0, sat:'1'},
+  aurora:  {acc:'#7ef0c8', accL:'#dcfff4', accD:'#1f6b57', glow:'rgba(90,230,190,.18)', glow2:'rgba(130,155,255,.11)', card:'rgba(7,12,14,.48)', line:'rgba(150,240,215,.15)', text:'#f0f8f4', dim:'rgba(224,240,234,.64)', veil:.80, veilc:'3,8,10', rot:130, sat:'0.85'}
+};
+
+function hsla(h, s, l, a){
+  return 'hsla(' + Math.round(((h % 360) + 360) % 360) + ',' + Math.round(s) + '%,' + Math.round(l) + '%,' + (a == null ? 1 : a) + ')';
+}
+function clamp(v, a, b){ return v < a ? a : (v > b ? b : v); }
+
+function applyPalette(p){
+  const h = document.getElementById('home');
+  if(!h || !p) return;
+  const st = h.style;
+  st.setProperty('--h-acc', p.acc);
+  st.setProperty('--h-acc-l', p.accL);
+  st.setProperty('--h-acc-d', p.accD);
+  st.setProperty('--h-glow', p.glow);
+  st.setProperty('--h-glow2', p.glow2 || 'rgba(255,255,255,.05)');
+  st.setProperty('--h-card', p.card);
+  st.setProperty('--h-line', p.line);
+  st.setProperty('--h-text', p.text || '#f5f1eb');
+  st.setProperty('--h-dim', p.dim || 'rgba(234,231,226,.6)');
+  st.setProperty('--h-veil', String(p.veil == null ? 0.84 : p.veil));
+  st.setProperty('--h-veilc', p.veilc || '4,6,9');
+  st.setProperty('--h-blur', p.blur || '0px');
+  const leaf = h.querySelector('.nl-leaf svg');
+  if(leaf){
+    leaf.style.filter = 'hue-rotate(' + (p.rot || 0) + 'deg) saturate(' + (p.sat || 1) + ')';
+  }
+}
+
+/* بالِت من صورة: مكوّن اللون السائد + الإضاءة + مدى التفاصيل */
+function palFromImage(img){
+  const W = 32, H = 32;
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const cx = cv.getContext('2d', {willReadFrequently:true});
+  cx.drawImage(img, 0, 0, W, H);
+  let d;
+  try{ d = cx.getImageData(0, 0, W, H).data; }catch(e){ return SCENE_PAL.rain; }
+  const lums = [];
+  let satSum = 0, n = 0, rs = 0, gs = 0, bs = 0;
+  const bins = new Array(12).fill(0);
+  for(let i = 0; i < d.length; i += 4){
+    const r = d[i] / 255, g = d[i + 1] / 255, b = d[i + 2] / 255;
+    const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    lums.push(l); rs += r; gs += g; bs += b; n++;
+    const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    const s = mx === 0 ? 0 : (mx - mn) / mx;
+    satSum += s;
+    let hh = 0;
+    if(mx !== mn){
+      if(mx === r) hh = ((g - b) / (mx - mn)) % 6;
+      else if(mx === g) hh = (b - r) / (mx - mn) + 2;
+      else hh = (r - g) / (mx - mn) + 4;
+      hh *= 60; if(hh < 0) hh += 360;
+    }
+    bins[Math.floor(hh / 30) % 12] += 0.2 + s * 0.8;
+  }
+  let bi = 0;
+  for(let i = 1; i < 12; i++) if(bins[i] > bins[bi]) bi = i;
+  const hue = bi * 30 + 15;
+  const lum = lums.reduce(function(a, b){ return a + b; }, 0) / Math.max(1, n);
+  const vari = Math.sqrt(lums.reduce(function(a, b){ return a + (b - lum) * (b - lum); }, 0) / Math.max(1, n));
+  const sat = satSum / Math.max(1, n);
+  const grey = sat < 0.10;
+  const sAcc = grey ? 22 : clamp(46 + sat * 34, 46, 72);
+  const lAcc = clamp(58 + (lum > 0.6 ? -6 : 6), 50, 68);
+  const veil = clamp(0.50 + (lum - 0.28) * 0.62 + vari * 0.85, 0.46, 0.93);
+  const cardA = clamp(0.44 + lum * 0.30 + vari * 0.16, 0.44, 0.80);
+  const vc = [Math.round(4 + lum * 10), Math.round(5 + lum * 8), Math.round(7 + lum * 6)];
+  return {
+    acc:  hsla(hue, sAcc, lAcc, 1),
+    accL: hsla(hue, clamp(sAcc + 8, 30, 82), clamp(lAcc + 20, 66, 88), 1),
+    accD: hsla(hue + 6, clamp(sAcc - 8, 24, 60), clamp(lAcc - 26, 22, 40), 1),
+    glow: hsla(hue, sAcc, lAcc, 0.20),
+    glow2: hsla(hue + 40, sAcc, lAcc, 0.10),
+    card: 'rgba(' + vc[0] + ',' + vc[1] + ',' + vc[2] + ',' + cardA.toFixed(2) + ')',
+    line: hsla(hue, clamp(sAcc, 20, 60), 78, 0.16),
+    text: '#f7f4ef',
+    dim: 'rgba(240,238,232,.66)',
+    veil: +veil.toFixed(2),
+    veilc: vc.join(','),
+    rot: Math.round(hue - 28),
+    sat: grey ? '0.4' : '0.9',
+    lum: +lum.toFixed(3), vari: +vari.toFixed(3), sat0: +sat.toFixed(3), hue: Math.round(hue)
+  };
+}
+
+/* تخزين صورة المستخدم: IndexedDB (وlocalStorage كخطة ب) */
+const IDB_NAME = 'ultron', IDB_STORE = 'homebg';
+function idbOpen(){
+  return new Promise(function(res, rej){
+    try{
+      const r = indexedDB.open(IDB_NAME, 1);
+      r.onupgradeneeded = function(){ const db = r.result; if(!db.objectStoreNames.contains(IDB_STORE)) db.createObjectStore(IDB_STORE); };
+      r.onsuccess = function(){ res(r.result); };
+      r.onerror = function(){ rej(r.error); };
+    }catch(e){ rej(e); }
+  });
+}
+function idbPut(k, v){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).put(v, k);
+      tx.oncomplete = function(){ res(true); };
+      tx.onerror = function(){ rej(tx.error); };
+    });
+  });
+}
+function idbGet(k){
+  return idbOpen().then(function(db){
+    return new Promise(function(res, rej){
+      const tx = db.transaction(IDB_STORE, 'readonly');
+      const q = tx.objectStore(IDB_STORE).get(k);
+      q.onsuccess = function(){ res(q.result); };
+      q.onerror = function(){ rej(q.error); };
+    });
+  });
+}
+function idbDel(k){
+  return idbOpen().then(function(db){
+    return new Promise(function(res){
+      const tx = db.transaction(IDB_STORE, 'readwrite');
+      tx.objectStore(IDB_STORE).delete(k);
+      tx.oncomplete = function(){ res(true); };
+      tx.onerror = function(){ res(false); };
+    });
+  });
+}
+
+function loadImgFile(file){
+  return new Promise(function(res, rej){
+    const url = URL.createObjectURL(file);
+    const im = new Image();
+    im.onload = function(){ res({img:im, url:url}); };
+    im.onerror = function(e){ URL.revokeObjectURL(url); rej(e); };
+    im.src = url;
+  });
+}
+/* ضغط: أطول ضلع 1400px وJPEG بجودة متدرجة لحد ما الحجم يبقى معقول */
+async function shrinkImage(img){
+  const MAXD = 1400;
+  const w0 = img.naturalWidth || img.width, h0 = img.naturalHeight || img.height;
+  const sc = Math.min(1, MAXD / Math.max(w0, h0));
+  const w = Math.max(1, Math.round(w0 * sc)), h = Math.max(1, Math.round(h0 * sc));
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const cx = cv.getContext('2d');
+  cx.imageSmoothingQuality = 'high';
+  cx.drawImage(img, 0, 0, w, h);
+  let q = 0.84, blob = null;
+  for(let i = 0; i < 4; i++){
+    blob = await new Promise(function(res){ cv.toBlob(function(b){ res(b); }, 'image/jpeg', q); });
+    if(blob && blob.size <= 700 * 1024) break;
+    q -= 0.12;
+  }
+  return blob;
+}
+
+async function setOwnImage(file){
+  try{
+    toast('بظبط الصورة…');
+    const got = await loadImgFile(file);
+    const pal = palFromImage(got.img);
+    const blob = await shrinkImage(got.img);
+    URL.revokeObjectURL(got.url);
+    if(!blob){ toast('الصورة مش مقروءة'); return; }
+    try{ await idbPut('bg', {blob:blob, pal:pal, at:Date.now()}); }
+    catch(e){
+      const fr = new FileReader();
+      const durl = await new Promise(function(res){ fr.onload = function(){ res(fr.result); }; fr.readAsDataURL(blob); });
+      lsSet(HOME_OWN_KEY, JSON.stringify({data:durl, pal:pal}));
+    }
+    if(homeOwnURL) URL.revokeObjectURL(homeOwnURL);
+    homeOwnURL = URL.createObjectURL(blob);
+    homeOwnPal = pal;
+    lsSet(HOME_PAL_KEY, JSON.stringify(pal));
+    homeBg = 'own';
+    lsSet(HOME_BG_KEY, 'own');
+    applyHomeBg();
+    buildHomeBgGrid();
+    toast('خلفيتك بقت على الشاشة');
+  }catch(e){
+    toast('مش عارف أقرا الصورة دي');
+  }
+}
+
+async function loadOwnImage(){
+  try{
+    const rec = await idbGet('bg');
+    if(rec && rec.blob){
+      homeOwnURL = URL.createObjectURL(rec.blob);
+      homeOwnPal = rec.pal || null;
+      return true;
+    }
+  }catch(e){}
+  try{
+    const raw = lsGet(HOME_OWN_KEY, '');
+    if(raw){
+      const o = JSON.parse(raw);
+      if(o && o.data){
+        const r = await fetch(o.data);
+        const b = await r.blob();
+        homeOwnURL = URL.createObjectURL(b);
+        homeOwnPal = o.pal || null;
+        return true;
+      }
+    }
+  }catch(e){}
+  return false;
+}
+
+/* ---------- استبدال دوال الخلفية ---------- */
+function applyHomeBg(){
+  const h = document.getElementById('home');
+  if(!h) return;
+  h.setAttribute('data-scene', homeBg);
+  const box = document.getElementById('homeScene');
+  if(box){
+    if(homeBg === 'own'){
+      box.className = 'home-scene custom';
+      box.innerHTML = '';
+      box.style.backgroundImage = homeOwnURL ? ('url("' + homeOwnURL + '")') : 'none';
+    }else{
+      box.className = 'home-scene';
+      box.style.backgroundImage = 'none';
+      box.innerHTML = (homeBg === 'rain') ? '' : sceneHTML(homeBg);
+    }
+  }
+  const pal = (homeBg === 'own') ? (homeOwnPal || SCENE_PAL.rain) : (SCENE_PAL[homeBg] || SCENE_PAL.rain);
+  applyPalette(pal);
+  try{
+    if(homeBg === 'rain'){ if(isHomeShown()) RainFX.start(); }
+    else RainFX.stop();
+  }catch(e){}
+}
+
+function buildHomeBgGrid(){
+  const g = document.getElementById('bgHomeGrid');
+  if(!g) return;
+  g.innerHTML = '';
+  HOME_SCENES.forEach(function(sc){
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'bgcard' + (homeBg === sc.id ? ' sel' : '');
+    b.setAttribute('aria-pressed', homeBg === sc.id ? 'true' : 'false');
+    const prev = (sc.id === 'rain') ? '<span class="rainprev"></span>' : sceneHTML(sc.id);
+    b.innerHTML = '<span class="prev">' + prev + '</span>'
+      + '<span class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></span>'
+      + '<span class="cap"><b>' + esc(sc.label) + '</b><small>' + esc(sc.note) + '</small></span>';
+    b.onclick = function(){ setHomeBg(sc.id); };
+    g.appendChild(b);
+  });
+  /* كارت الصورة الشخصية */
+  const own = document.createElement('button');
+  own.type = 'button';
+  own.className = 'bgcard own' + (homeBg === 'own' ? ' sel' : '');
+  own.setAttribute('aria-pressed', homeBg === 'own' ? 'true' : 'false');
+  const im = homeOwnURL ? ('<span class="im" style="background-image:url(&quot;' + homeOwnURL + '&quot;)"></span>')
+                        : ('<svg class="ic" viewBox="0 0 24 24"><rect x="3" y="4.6" width="18" height="14.8" rx="3"/><circle cx="8.6" cy="9.7" r="1.5"/><path d="M3.8 17.2l4.6-4.1c.7-.6 1.7-.6 2.4 0l3.9 3.5"/><path d="M14.2 14.6l1.8-1.5c.7-.6 1.7-.6 2.4 0l1.8 1.6"/></svg>');
+  own.innerHTML = '<span class="prev">' + im + '</span>'
+    + '<span class="tick"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5"/></svg></span>'
+    + '<span class="cap"><b>' + (homeOwnURL ? 'صورتك' : 'صورة من عندك') + '</b><small>' + (homeOwnURL ? 'من تليفونك' : 'اختار من المعرض') + '</small></span>';
+  own.onclick = function(){
+    const inp = document.getElementById('homeOwnInput');
+    if(inp) inp.click();
+  };
+  g.appendChild(own);
+}
+
+function setHomeBg(id){
+  if(id === 'own'){
+    if(!homeOwnURL){ const inp = document.getElementById('homeOwnInput'); if(inp) inp.click(); return; }
+    homeBg = 'own';
+    lsSet(HOME_BG_KEY, 'own');
+    applyHomeBg(); buildHomeBgGrid(); toast('خلفيتك بقت على الشاشة');
+    return;
+  }
+  if(!HOME_SCENES.some(function(x){ return x.id === id; })) return;
+  homeBg = id;
+  lsSet(HOME_BG_KEY, id);
+  applyHomeBg();
+  buildHomeBgGrid();
+  toast('خلفية الشاشة اتغيرت');
+}
+
+/* قياس التباين الفعلي للكروت والنصوص فوق الخلفية */
+function homeContrast(){
+  const h = document.getElementById('home');
+  if(!h) return null;
+  const cs = getComputedStyle(h);
+  const num = function(k, d){ const v = parseFloat(cs.getPropertyValue(k)); return isNaN(v) ? d : v; };
+  const parseRGB = function(s){
+    const m = String(s).match(/rgba?\(([^)]+)\)/);
+    if(!m) return null;
+    const p = m[1].split(',').map(parseFloat);
+    return {r:p[0], g:p[1], b:p[2], a:(p.length > 3 ? p[3] : 1)};
+  };
+  const over = function(fg, bg){
+    const a = fg.a == null ? 1 : fg.a;
+    return {r:fg.r * a + bg.r * (1 - a), g:fg.g * a + bg.g * (1 - a), b:fg.b * a + bg.b * (1 - a), a:1};
+  };
+  const rel = function(c){
+    const f = function(v){ v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(c.r) + 0.7152 * f(c.g) + 0.0722 * f(c.b);
+  };
+  const ratio = function(a, b){
+    const l1 = rel(a), l2 = rel(b);
+    return +(((Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05))).toFixed(2);
+  };
+  const veilc = (cs.getPropertyValue('--h-veilc') || '4,6,9').split(',').map(parseFloat);
+  const veilA = num('--h-veil', 0.84);
+  const veil = {r:veilc[0], g:veilc[1], b:veilc[2], a:1};
+  const card = parseRGB(cs.getPropertyValue('--h-card')) || {r:9, g:11, b:15, a:.46};
+  const cardOver = over(card, veil);
+  const textC = parseRGB(cs.getPropertyValue('--h-text')) || {r:245, g:241, b:235, a:1};
+  const dimC = parseRGB(cs.getPropertyValue('--h-dim')) || {r:234, g:231, b:226, a:.6};
+  const dimOver = over(dimC, cardOver);
+  return {
+    scene: homeBg,
+    veil: veilA,
+    cardOnVeil: ratio(textC, cardOver),
+    dimOnCard: ratio(dimOver, cardOver),
+    textOnVeil: ratio(textC, veil),
+    palette: {
+      acc: cs.getPropertyValue('--h-acc').trim(),
+      card: cs.getPropertyValue('--h-card').trim(),
+      text: cs.getPropertyValue('--h-text').trim(),
+      veil: veilA
+    }
+  };
+}
+window.__homeContrast = homeContrast;
+window.__setOwnImage = setOwnImage;
+
+/* ================= v27: البحث على كل المحركات ================= */
+const SEARCH_BRIDGE_SYS = 'إنت باحث ويب. ابحث فعلًا في الويب وارجع نتيجة مختصرة: من 6 لـ 12 نقطة، كل نقطة فيها الحقيقة أو الرقم أو التاريخ المهم، وفي آخرها رابط المصدر. ممنوع أي كلام عن نفسك أو عن قدراتك، وممنوع اعتذار. لو ملقيتش حاجة، اكتب سطر واحد: مفيش نتايج واضحة.';
+
+function searchBridgeURL(v, m, useQuery, key){
+  return 'https://generativelanguage.googleapis.com/' + v + '/models/' + encodeURIComponent(m) +
+         ':streamGenerateContent?alt=sse' + (useQuery ? ('&key=' + encodeURIComponent(key)) : '');
+}
+
+async function bridgeSearch(query){
+  const key = (state.key || '').trim();
+  if(!key) return {ok:false, why:'no_key'};
+  const q = String(query || '').trim();
+  if(!q) return {ok:false, why:'no_query'};
+  const combos = endpointCombos();
+  const models = [state.model || DEFAULT_MODEL, LITE_MODEL].filter(function(v, i, a){ return v && a.indexOf(v) === i; });
+  const payload = JSON.stringify({
+    contents: [{role:'user', parts:[{text: q}]}],
+    systemInstruction: {parts:[{text: SEARCH_BRIDGE_SYS}]},
+    tools: [{google_search: {}}],
+    generationConfig: {temperature: 0.2, topP: 0.9, maxOutputTokens: 1400}
+  });
+  let lastWhy = '';
+  for(const m of models){
+    for(const t of combos){
+      const headers = {'Content-Type':'application/json'};
+      if(!t.q) headers['x-goog-api-key'] = key;
+      let r;
+      try{
+        r = await fetch(searchBridgeURL(t.v, m, t.q, key), {method:'POST', headers:headers, body:payload});
+      }catch(e){ lastWhy = 'network'; continue; }
+      if(!r.ok){
+        const txt = await r.text().catch(function(){ return ''; });
+        lastWhy = 'http_' + r.status;
+        if(r.status === 429){ break; }
+        continue;
+      }
+      lsSet(LS.endpoint, {v:t.v, q:!!t.q});
+      const reader = r.body.getReader();
+      const dec = new TextDecoder('utf-8');
+      let buf = '', text = '', sources = [], queries = [];
+      const feed = function(raw){
+        raw.split(/\r?\n/).forEach(function(line){
+          const s = line.trim();
+          if(s.indexOf('data:') !== 0) return;
+          const p = s.slice(5).trim();
+          if(!p || p === '[DONE]') return;
+          let d = null;
+          try{ d = JSON.parse(p); }catch(e){ return; }
+          const cand = d.candidates && d.candidates[0];
+          if(!cand) return;
+          const parts = (cand.content && cand.content.parts) || [];
+          parts.forEach(function(pt){ if(pt && pt.text) text += pt.text; });
+          const gm = cand.groundingMetadata;
+          if(gm){
+            if(gm.groundingChunks){
+              gm.groundingChunks.forEach(function(c){
+                const w = c.web || {};
+                if(w.uri && !sources.some(function(x){ return x.uri === w.uri; })){
+                  sources.push({title: w.title || w.uri, uri: w.uri});
+                }
+              });
+            }
+            if(gm.webSearchQueries && gm.webSearchQueries.length) queries = queries.concat(gm.webSearchQueries);
+          }
+        });
+      };
+      try{
+        while(true){
+          const rd = await reader.read();
+          if(rd.done) break;
+          buf += dec.decode(rd.value, {stream:true});
+          let idx;
+          while((idx = buf.search(/\r?\n\r?\n/)) !== -1){
+            const raw = buf.slice(0, idx);
+            buf = buf.slice(idx).replace(/^\r?\n\r?\n/, '');
+            feed(raw);
+          }
+        }
+        if(buf.trim()) feed(buf);
+      }catch(e){ lastWhy = 'stream'; }
+      if(String(text).trim()){
+        return {ok:true, digest:String(text).trim().slice(0, 2600), sources: sources.slice(0, 8),
+                queries: queries.length ? queries : [q.slice(0, 60)]};
+      }
+      lastWhy = 'empty';
+    }
+  }
+  return {ok:false, why: lastWhy || 'failed'};
+}
+
+/* ملاحظة للبرومبت: البحث وقع — يقولها بصراحة مرة واحدة ويجاوب من معرفته */
+const SEARCH_FAILED_NOTE = '\n\nملحوظة تشغيلية مهمة: أداة البحث في الويب وقعت دلوقتي (حد الطلبات أو الشبكة). ' +
+  'قول للمستخدم مرة واحدة وبصراحة إن البحث مش شغال دلوقتي، وبعدين جاوب من معرفتك وحدد إن الإجابة دي من غير بحث. ' +
+  'ممنوع تمامًا تقول «ما عنديش وصول للإنترنت» أو «مش قادر أبحث» على إنها شخصيتك أو إنك أصلًا مش بتعرف تبحث — إنت بتعرف تبحث، والبحث نفسه هو اللي واقع دلوقتي.';
+
+/* يبني بلوك النتايج اللي بيتحط في سيستم برومبت المحرك اللي بيرد */
+function searchDigestBlock(){
+  const d = state.searchDigest;
+  if(!d) return '';
+  const srcs = (state.searchSources || []).slice(0, 6)
+    .map(function(s, i){ return (i + 1) + ') ' + (s.title || '') + ' — ' + s.uri; }).join('\n');
+  return '\n\nنتايج بحث ويب حقيقية اتجابت دلوقتي للسؤال ده (استخدمها كأساس للرد، والأرقام والتواريخ منها هي الصح):\n' +
+         d + (srcs ? ('\n\nالمصادر:\n' + srcs) : '') +
+         '\n\nلما تستخدم النتايج دي، اذكر إنك بحثت، وسيب الروابط اللي فوق زي ما هي.';
+}
+
+
+/* ===== v27: البحث على جروك نفسه (built-in browser_search) ===== */
+async function groqSearchAnswer(handlers, query, cont){
+  const key = (state.groq || '').trim();
+  if(!key) throw appErr('no_groq_key');
+  const built = groqMessages(cont);
+  const model = 'openai/gpt-oss-120b';
+  const body = JSON.stringify({
+    model: model,
+    messages: built.messages,
+    stream: false,
+    temperature: 0.6,
+    max_completion_tokens: 4096,
+    reasoning_effort: 'low',
+    tools: [{type:'browser_search'}],
+    tool_choice: 'required'
+  });
+  state.abort = new AbortController();
+  const signal = state.abort.signal;
+  const got = await groqOnce(model, body, key, signal);
+  if(!got.resp){
+    const st = (got.err && got.err.status) || 0;
+    /* الأداة مش متاحة على المفتاح/الموديل: نكمل من غير بحث ونقولها بصراحة */
+    if(st === 400 || st === 404){
+      state.searchFailed = true;
+      return {unsupported:true, why:'http_' + st};
+    }
+    const e = appErr('network');
+    e.status = st; e.raw = (got.err && got.err.raw) || '';
+    throw e;
+  }
+  let j = null;
+  try{ j = await got.resp.json(); }catch(e){ j = null; }
+  const ch = j && j.choices && j.choices[0];
+  const msg = ch && ch.message;
+  let text = (msg && (msg.content || '')) || '';
+  if(!String(text).trim()){
+    state.searchFailed = true;
+    return {unsupported:true, why:'empty'};
+  }
+  /* اللينكات اللي جروك رجعها مع البحث */
+  const sources = [];
+  const raw = JSON.stringify(j);
+  const re = /"url"\s*:\s*"([^"]+)"/g;
+  let m;
+  while((m = re.exec(raw))){
+    const u = m[1];
+    if(/^https?:/.test(u) && !sources.some(function(x){ return x.uri === u; })){
+      sources.push({title: u.replace(/^https?:\/\//, '').slice(0, 70), uri: u});
+    }
+    if(sources.length >= 8) break;
+  }
+  if(handlers && handlers.onText) handlers.onText(text);
+  return {text: text, finish: (ch && ch.finish_reason) || 'stop', engine:'groq', model: model,
+          sources: sources, usedSearch: true, reasoning: 0, reasonTokens: 0};
+}
+
 /* ---------------- تشغيل ---------------- */
 async function init(){
   await loadAll();
@@ -8590,7 +9208,23 @@ window.Ultron = {
 Object.assign(window.Ultron, {renderHome: renderHome, showHome: showHome, hideHome: hideHome, isHomeShown: isHomeShown, openRename: openRename, saveRename: saveRename, closeRename: closeRename, mergeOldHistory: mergeOldHistory, convoList: convoList, syncConvoBar: syncConvoBar, deleteSessionAsk: deleteSessionAsk});
 
 homeBg = lsGet(HOME_BG_KEY, 'rain') || 'rain';
-if(!HOME_SCENES.some(function(x){ return x.id === homeBg; })) homeBg = 'rain';
+if(homeBg !== 'own' && !HOME_SCENES.some(function(x){ return x.id === homeBg; })) homeBg = 'rain';
+(function(){
+  const inp = document.getElementById('homeOwnInput');
+  if(inp) inp.addEventListener('change', function(){
+    const f = inp.files && inp.files[0];
+    inp.value = '';
+    if(f) setOwnImage(f);
+  });
+})();
+if(homeBg === 'own'){
+  try{ homeOwnPal = JSON.parse(lsGet(HOME_PAL_KEY, '') || 'null'); }catch(e){}
+  loadOwnImage().then(function(ok){
+    if(!ok){ homeBg = 'rain'; lsSet(HOME_BG_KEY, 'rain'); }
+    applyHomeBg();
+    if(!document.getElementById('home').classList.contains('hidden')) renderHome();
+  });
+}
 (function(){
   const b = document.getElementById('homeBgBtn');
   if(b) b.addEventListener('click', function(){
