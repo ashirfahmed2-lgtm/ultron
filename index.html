@@ -2811,6 +2811,12 @@ const SYSTEM_PROMPT = [
 '- مبسوط أو متحمس؟ افرح معاه وشاركه الحماس، ومتقفلوش بتحذيرات.',
 '- ساكت أو مشغول؟ متزنقوش على الكلام ومتسألوش «فيه إيه» كل شوية.',
 '',
+'كمّل على الكلام، متعيدش نفسك:',
+'- إنت فاكر كل اللي اتقال في المحادثة دي. كل رد بيبني على آخر رسالة وعلى اللي قبلها، مش بيرد من الأول كأنه محادثة جديدة.',
+'- ممنوع تعيد نفس الرد أو نفس الجملة اللي قلتها قبل كده في نفس المحادثة، وممنوع تكرر سؤالك. لو هتكرر نفسك، غيّر الاتجاه: كمّل الفكرة، أو قول رأيك، أو اسأل سؤال جديد.',
+'- لو رد قصير زي «تمام» أو «ماشي» أو «قول ماشي» أو «طيب»: نفّذ اللي اتفقتم عليه أو كمّل الفكرة اللي قبله، ومتردش بكلمة واحدة تكرر كلامه.',
+'- متلخصش اللي هو قاله وترجّعه له؛ زوّد عليه حاجة جديدة كل مرة.',
+'',
 'زي الصاحب:',
 '- اسأل سؤال متابعة زي الصاحب («وبعدين؟»، «طلعت إيه؟»، «وإنت عملت إيه؟») لما الكلام يستاهل، مش في كل رد.',
 '- لو فتح موضوع شخصي، اتكلم معاه فيه عادي وشاركه رأيك، ومتحولوش لاستشارة نفسية ولا لخطة عمل.',
@@ -2867,6 +2873,7 @@ const SYSTEM_PROMPT_COMPACT = [
 '- ماركداون خفيف. لو طلب حاجة تقنية جاوب صح بنفس صوتك.',
 '- لو بعت صورة ومعاها طلب، نفّذ الطلب على الصورة (حل، اقرا، ترجم، استخرج) ومتكتفيش بوصفها. لو الصورة فيها نص مطبوع، اقراه سطر سطر ونفّذ على اللي مكتوب، ولو مش واضح قول كده ومتخمّنش.',
 '- خلي الردود قصيرة إلا لو طلب تفصيل.',
+'- فاكر المحادثة كلها: كل رد بيبني على اللي قبله. ممنوع تعيد نفس الرد أو نفس السؤال اللي قلته قبل كده، وممنوع ترد بترديد كلامه — لو رد قصير زي «تمام» أو «ماشي» كمّل الفكرة أو نفّذ اللي اتفقتم عليه.',
 '- لو صحّح كلمة في رسالة قديمة، اعتبر التصحيح هو الصح وكمّل نفس الحوار من نفس النقطة.',
 '- بيكتب بسرعة من الموبايل: غلطات إملائية وهمزات وحروف مبدّلة وفرانكو. لو المعنى واضح رد على المقصود وابدأ بهزارة خفيفة على الغلطة («يا بني إنت كاتب إيه 😄»)؛ ولو مش واضح هزّر الأول واسأله يقصد إيه في جملة قصيرة. ممنوع تصححله كتابته ولا تتكلم رسمي.'
 ].join('\n');
@@ -3758,14 +3765,34 @@ function groqModelOrder(){
   return all;
 }
 
-/* عدد الرسائل اللي بتتبعت لـ Groq: آخر 8 بس، عشان الرموز ما تعديش حد الدقيقة */
-const GROQ_WINDOW = 8;
+/* عدد الرسائل اللي بتتبعت لـ Groq: آخر 14 (٧ تبادل) — كان 8 وده كان بيقطع
+   أول المحادثة بسرعة، فالموديل كان بيرد من غير ما يبني على اللي اتقال قبل كده */
+const GROQ_WINDOW = 14;
 
 function groqMessages(cont){
-  const out = [{role:'system', content: sysPromptCompact()}];
+  let sys = sysPromptCompact();
+  /* لو في كلام أقدم من الشباك، بنبعت ملخصه في سطر واحد عشان السياق ميتقطعش */
+  try{
+    const sess = activeSession();
+    const src = ctxSource();
+    if(sess && sess.summary && src.length > GROQ_WINDOW){
+      sys += '\n\nملخص الكلام الأقدم في المحادثة (كمّل عليه، متعيدوش):\n' + String(sess.summary).slice(0, 900);
+    } else if(src.length > GROQ_WINDOW){
+      const older = src.slice(0, src.length - GROQ_WINDOW).slice(-6).map(function(m){
+        const t = String((m.role === 'sticker') ? ('ملصق: ' + stickerById(m.text).label) : (m.text || ''))
+          .replace(/\s+/g, ' ').trim().slice(0, 90);
+        return t ? ((m.role === 'user' ? 'هو' : 'أنا') + ': ' + t) : '';
+      }).filter(Boolean);
+      if(older.length) sys += '\n\nاللي اتقال قبل كده في نفس المحادثة (كمّل عليه، متعيدوش):\n' + older.join('\n');
+    }
+  }catch(e){}
+  const out = [{role:'system', content: sys}];
   let dropped = 0;
   const all = buildContents();
-  for(const c of all.slice(-GROQ_WINDOW)){
+  let win = all.slice(-GROQ_WINDOW);
+  /* الشباك يبدأ دايماً من كلام المستخدم، عشان الموديل مايلاقيش رد ليه في الأول */
+  while(win.length > 1 && win[0].role === 'model') win = win.slice(1);
+  for(const c of win){
     const parts = c.parts || [];
     let txt = parts.filter(function(x){ return typeof x.text === 'string'; }).map(function(x){ return x.text; }).join('\n');
     if(parts.some(function(x){ return !!x.inlineData; })) dropped++;
@@ -3903,7 +3930,12 @@ async function groqReadStream(resp, handlers, signal){
   }
   /* الرد كامل بس لو المزود قال finish_reason = stop. أي حاجة تانية معاها نص
      (سقف الطول، فلتر محتوى، مفيش finish خالص، أو [DONE] لوحدها) = الرد ناقص. */
-  const done = /^(stop|eos|end_turn)$/i.test(String(finish || '').trim());
+  const said = String(finish || '').trim();
+  /* المزود ساعات بيقفل الستريم بـ [DONE] من غير finish_reason، والرد بيبقى كامل.
+     عشان ما نطلبش «كمّل» من غير داعي (وده اللي كان بيخلي الرد يتكرر)، بنعتبره
+     كامل لو الستريم قفل نفسه والكلام مش واقف في نص جملة. */
+  const done = /^(stop|eos|end_turn)$/i.test(said) ||
+               (sawDone && !said && !!String(text).trim() && !danglingText(text));
   return {text:text, finish:finish, reasoning:reasoning, usage:usage, sawDone:sawDone, done:done,
           incomplete: !!String(text).trim() && !done};
 }
@@ -4497,6 +4529,14 @@ function mergeCont(a, b){
   const A = String(a || ''), B = String(b || '').replace(/^\s+/, '');
   if(!A) return B;
   if(!B) return A;
+  /* لو الموديل رجّع نفس الرد من الأول (بدل ما يكمّل): منضيفهوش تاني */
+  const norm = function(x){ return String(x).replace(/\s+/g, ' ').trim(); };
+  const nA = norm(A), nB = norm(B);
+  if(!nB) return A;
+  if(nA === nB) return A;                                  /* نفس الرد بالحرف */
+  if(nB.length >= 24 && nA.indexOf(nB) === 0) return A;    /* الجديد = بداية اللي عندنا */
+  if(nA.length >= 24 && nB.indexOf(nA) === 0) return B;    /* الجديد فيه القديم كامل من الأول */
+  if(nB.length >= 40 && nA.indexOf(nB) > -1) return A;     /* الجديد جزء موجود بالفعل */
   const tail = A.slice(-160);
   for(let len = Math.min(tail.length, B.length, 160); len >= 20; len--){
     if(tail.slice(-len) === B.slice(0, len)) return A + B.slice(len);
