@@ -1024,8 +1024,9 @@ input[type=range]{width:100%;accent-color:var(--acc)}
   background:
     radial-gradient(115% 62% at 50% -12%,var(--h-glow),transparent 70%),
     radial-gradient(90% 55% at 86% 12%,var(--h-glow2),transparent 72%),
-    linear-gradient(180deg,rgba(var(--h-veilc),var(--h-veil)) 0%,rgba(var(--h-veilc),.62) 38%,rgba(var(--h-veilc),.40) 70%,rgba(var(--h-veilc),.66) 100%);
+    linear-gradient(180deg,rgba(var(--h-veilc),var(--h-veil)) 0%,rgba(var(--h-veilc),var(--h-veil2)) 38%,rgba(var(--h-veilc),var(--h-veil3)) 70%,rgba(var(--h-veilc),var(--h-veil4)) 100%);
 }
+.home-scene.custom{filter:blur(var(--h-imgblur,0px)) saturate(var(--h-imgsat,1))}
 #home .home-word .wm-a{background:linear-gradient(135deg,var(--h-acc-l),var(--h-acc) 55%,var(--h-acc-d));-webkit-background-clip:text;background-clip:text}
 #home .home-word .wm-b{background:linear-gradient(135deg,var(--h-acc),var(--h-acc-d) 65%,var(--h-acc-d));-webkit-background-clip:text;background-clip:text}
 #home .home-sub{color:var(--h-dim)}
@@ -8626,7 +8627,13 @@ function applyPalette(p){
   st.setProperty('--h-line', p.line);
   st.setProperty('--h-text', p.text || '#f5f1eb');
   st.setProperty('--h-dim', p.dim || 'rgba(234,231,226,.6)');
-  st.setProperty('--h-veil', String(p.veil == null ? 0.84 : p.veil));
+  const v = (p.veil == null ? 0.84 : +p.veil);
+  st.setProperty('--h-veil', String(v));
+  st.setProperty('--h-veil2', String(Math.min(0.94, Math.max(0.42, v * 0.92)).toFixed(2)));
+  st.setProperty('--h-veil3', String(Math.min(0.92, Math.max(0.34, v * 0.80)).toFixed(2)));
+  st.setProperty('--h-veil4', String(Math.min(0.94, Math.max(0.40, v * 0.88)).toFixed(2)));
+  st.setProperty('--h-imgblur', (p.imgBlur || '0px'));
+  st.setProperty('--h-imgsat', (p.imgSat || '1'));
   st.setProperty('--h-veilc', p.veilc || '4,6,9');
   st.setProperty('--h-blur', p.blur || '0px');
   const leaf = h.querySelector('.nl-leaf svg');
@@ -8686,6 +8693,8 @@ function palFromImage(img){
     text: '#f7f4ef',
     dim: 'rgba(240,238,232,.66)',
     veil: +veil.toFixed(2),
+    imgBlur: (vari > 0.20 ? '2.5px' : (vari > 0.14 ? '1.2px' : '0px')),
+    imgSat: (lum > 0.62 ? '0.82' : '1'),
     veilc: vc.join(','),
     rot: Math.round(hue - 28),
     sat: grey ? '0.4' : '0.9',
